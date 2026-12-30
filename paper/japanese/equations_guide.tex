@@ -1,0 +1,1618 @@
+\documentclass[10.5pt,a4paper]{ltjsarticle}
+\usepackage[haranoaji]{luatexja-preset}
+\input{../preamble.tex}
+\usepackage{fvextra}
+\fvset{breaklines,breakanywhere,fontsize=\scriptsize,frame=single,rulecolor=\color{gray}}
+\emergencystretch=3em
+\title{数式の解説書\\\large 核融合の点火を、反応率から相転移の判定まで導く}
+\author{}\date{2026年12月30日\\未査読}
+\begin{document}\maketitle
+この文書では、研究で使った34本の式を、使う順に導く。各式について、意味、記号、導出、仮定、使えない場合、実装を示す。コードは、計算に使った実物をそのまま載せた。
+
+\paragraph{記号の約束} 温度は keV、密度は m$^{-3}$、それ以外はSI単位とする。温度の点は時間微分($\dot T$)、ダッシュは温度微分($S'$)を表す。
+\paragraph{2つの規約} 放射による損失は二重に数えやすい。\textbf{規約A}では$\tau_E$を輸送だけの時間とし、制動放射を別に引く。\textbf{規約B}では$\tau_E$が全損失を表すとし、制動放射を引かない。どちらを使うかを式ごとに明記した。
+\paragraph{全体の流れ} 反応率の対数勾配$S(T)$が温度とともに下がる。低温では加熱の増え方が損失に勝ち、高温では負ける。このため釣り合い点が複数生まれ、分岐とヒステリシスが起こる。最後に、これが統計力学の相転移かどうかを、大きさへの依存で判定する。
+\tableofcontents
+
+
+\section{核反応と加熱}
+
+出発点は、原子核どうしが反応する回数である。反応の回数が温度で急に増えることが、このあと出てくる不安定性、跳び移り、ヒステリシスのすべての原因になる。
+
+\subsection{D–T反応率}
+
+\begin{equation}R=n_D n_T\langle\sigma v\rangle(T_i)\end{equation}
+
+単位体積・単位時間に起こるD–T反応の回数。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$R$ & 反応率密度 & m$^{-3}$ s$^{-1}$\\
+
+$n_D,n_T$ & 重水素・三重水素の数密度 & m$^{-3}$\\
+
+$\langle\sigma v\rangle$ & 反応率係数 & m$^{3}$ s$^{-1}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+相対速度 $v$ の粒子対が反応する頻度は、1個のTから見て $n_D\sigma(v)v$ である。\par
+
+速度分布 $f_D,f_T$ で平均すると、反応率は次の二重積分になる。\par
+
+\[R=\int\!\!\int f_D(\mathbf v_1)f_T(\mathbf v_2)\,\sigma(|\mathbf v_1-\mathbf v_2|)\,|\mathbf v_1-\mathbf v_2|\,\mathrm d^3v_1\mathrm d^3v_2\]
+
+両者が同じ温度のMaxwell分布なら、重心運動が分離して積分でき、相対運動だけの平均 $\langle\sigma v\rangle(T_i)$ が残る。DとTは別種の粒子なので、同種粒子のときに必要な因子 $1/2$ は付かない。\par
+
+\paragraph{仮定} DとTが同じ温度のMaxwell分布に従う。ビーム・ターゲット反応は含まない。
+
+\paragraph{使えない場合} NBI加熱の強いTFTRやJETの実験ではビーム反応が無視できず、この式だけでは過小評価になる。
+
+\paragraph{確認したこと} 単位: m$^{-3}$·m$^{-3}$·m$^{3}$s$^{-1}$ = m$^{-3}$s$^{-1}$。
+
+\paragraph{文献} \cite{Bosch1992}
+
+\paragraph{実装} \texttt{src/models/zero\_d.py: p\_fusion(T, p) / E\_FUS}
+
+\begin{Verbatim}
+def p_fusion(T, p): return p.fD*(1-p.fD)*(p.fuel*p.n)**2*sigmav(T, True)*E_FUS
+\end{Verbatim}
+
+\subsection{反応率係数(Bosch–Hale)}
+
+\begin{equation}\langle\sigma v\rangle=C_1\theta\sqrt{\frac{\xi}{m_rc^2T_i^3}}\,e^{-3\xi},\quad \xi=\Bigl(\frac{B_G^2}{4\theta}\Bigr)^{1/3}\end{equation}
+
+Maxwell平均した断面積×速度。クーロン障壁のトンネル確率と熱分布の裾の重なりで決まる。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$T_i$ & イオン温度 & keV\\
+
+$B_G$ & Gamow定数 34.3827 & $\surd$keV\\
+
+$m_rc^2$ & 換算質量エネルギー 1124656 & keV\\
+
+$C_1$ & 係数 1.17302×10$^{-9}$ & cm$^{3}$ s$^{-1}$(式全体)\\
+
+$\theta$ & 補正温度 & keV\\
+
+$\langle\sigma v\rangle$ & 反応率係数 & m$^{3}$ s$^{-1}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+断面積を $\sigma(E)=S(E)/(E\,e^{B_G/\sqrt E})$ と書く。$1/E$ は波長の2乗、指数はクーロン障壁の透過率である。\par
+
+平均の被積分関数は $S(E)\exp(-E/T-B_G/\sqrt E)$ となる。指数の停留点 $E_0=(B_GT/2)^{2/3}$ がGamowピークである。\par
+
+\[\frac{\mathrm d}{\mathrm dE}\Bigl(\frac ET+\frac{B_G}{\sqrt E}\Bigr)=0\;\Rightarrow\;\frac{E_0}{T}=\Bigl(\frac{B_G^2}{4T}\Bigr)^{1/3}=\xi\]
+
+停留点での指数の値は $-3\xi$ である。ピーク周りをガウス積分すると、前因子 $\sqrt{\xi/T^3}$ が出る。\par
+
+$S(E)$ が一定でない効果を、有理式の補正温度 $\theta(T)$ に押し込めたのがBosch–Haleの式である。係数は断面積データへの当てはめで決まる。\par
+
+\paragraph{仮定} Maxwell分布。文献の適用範囲は 0.2–100 keV。
+
+\paragraph{使えない場合} 範囲外は計算しない(関数はNaNを返す)。高速イオン成分が多い場合は使えない。
+
+\paragraph{確認したこと} 文献の表の4点と一致。断面積の直接積分とも1\%以内で一致。
+
+\paragraph{文献} \cite{Bosch1992}
+
+\paragraph{実装} \texttt{src/physics/reactivity.py: sigmav(T)}
+
+\begin{Verbatim}
+def sigmav(T, extrapolate=False):
+    """<sigma v>_DT [m^3/s] for ion temperature T [keV]."""
+    T = np.asarray(T, float)
+    if extrapolate:
+        return _sv(np.clip(T, 0.05, T_MAX))
+    return np.where((T >= T_MIN) & (T <= T_MAX), _sv(np.clip(T, T_MIN, T_MAX)), np.nan)
+\end{Verbatim}
+
+\subsection{反応率の対数勾配}
+
+\begin{equation}S(T)=\frac{\mathrm d\ln\langle\sigma v\rangle}{\mathrm d\ln T}\simeq\xi-\frac23\end{equation}
+
+温度が1\%上がると反応率が何\%増えるか。この研究で最も重要な無次元関数。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$S$ & 対数勾配 & 無次元\\
+
+$\xi$ & Gamow因子($\theta\approx T$のとき) & 無次元\\
+
+$\langle\sigma v\rangle$ & 反応率係数 & m$^{3}$ s$^{-1}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+$\theta\simeq T$ とすると $\langle\sigma v\rangle\propto T^{-1/2}\xi^{1/2}e^{-3\xi}$、$\xi\propto T^{-1/3}$ である。\par
+
+対数を取り $\ln T$ で微分する。\par
+
+\[S=-\frac12-\frac16-3\frac{\mathrm d\xi}{\mathrm d\ln T}=-\frac23+\xi\]
+
+$S$ は温度とともに単調に下がる。低温では加熱の増え方が損失の増え方に勝ち、高温では負ける。この交代が点火点と安定燃焼点を生む。\par
+
+\paragraph{仮定} 右辺の近似は $S(E)$ 因子が一定のとき。計算ではBosch–Hale式を数値微分する。
+
+\paragraph{使えない場合} 近似式は共鳴のため高温で大きくずれる。定量計算には使わない。
+
+\paragraph{確認したこと} 数値微分は4次中心差分。
+
+\paragraph{文献} \cite{Bosch1992}
+
+\paragraph{実装} \texttt{src/physics/reactivity.py: log\_slope(T)}
+
+\begin{Verbatim}
+def log_slope(T):
+    """S(T) = d ln<sigma v> / d ln T."""
+    return np.asarray(T, float)*dsigmav(T)/_sv(np.asarray(T, float))
+\end{Verbatim}
+
+\subsection{α加熱密度}
+
+\begin{equation}p_\alpha=f_{\rm dep}\,n_Dn_T\langle\sigma v\rangle E_\alpha,\qquad E_\alpha=3.5\,\mathrm{MeV}\end{equation}
+
+反応で生じたα粒子がプラズマを温めるパワー密度。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$p_\alpha$ & α加熱密度 & W m$^{-3}$\\
+
+$f_{\rm dep}$ & プラズマ中に残るα粒子エネルギーの割合 & 無次元\\
+
+$E_\alpha$ & α粒子の生成エネルギー & J\\
+
+$\langle\sigma v\rangle$ & 反応率係数 & m$^{3}$ s$^{-1}$\\
+
+$n_D,n_T$ & 重水素・三重水素の数密度 & m$^{-3}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+反応の発生エネルギー17.6 MeVは、静止系での運動量保存により質量に反比例して分配される。\par
+
+\[\frac{E_\alpha}{E_n}=\frac{m_n}{m_\alpha}\simeq\frac14\;\Rightarrow\;E_\alpha\simeq\frac{17.6}{5}=3.5\ \mathrm{MeV}\]
+
+中性子は電荷がなく、磁場を抜けて逃げる。加熱に使えるのはα粒子の分だけなので、核融合出力の約1/5となる。\par
+
+\paragraph{仮定} α粒子は生成した場所で瞬時に減速する(モデル1・2)。モデル3では減速の遅れを入れる。
+
+\paragraph{使えない場合} 高速イオン不安定性などでα粒子が失われると $f_{\rm dep}<1$ になる。
+
+\paragraph{確認したこと} 単位: m$^{-3}$s$^{-1}$·J = W m$^{-3}$。
+
+\paragraph{文献} \cite{Wurzel2022}
+
+\paragraph{実装} \texttt{src/models/zero\_d.py: p\_alpha(T, p)}
+
+\begin{Verbatim}
+def p_alpha(T, p):
+    return p.f_dep*p.fD*(1-p.fD)*(p.fuel*p.n)**2*sigmav(T, True)*E_ALPHA
+\end{Verbatim}
+
+\section{損失と出力}
+
+プラズマは絶えず冷えている。ここでは、熱の量、熱の逃げ方、出力の良さを定義する。$\tau_E$ だけは第一原理から導けず、実験から決める量である。
+
+\subsection{熱エネルギー密度}
+
+\begin{equation}w=\frac32\Bigl(n_e+\sum_jn_j\Bigr)T\equiv c_wT\end{equation}
+
+電子とイオンの熱運動エネルギーの総和。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$w$ & 熱エネルギー密度 & J m$^{-3}$\\
+
+$c_w$ & 温度から $w$ への換算係数 & J m$^{-3}$ keV$^{-1}$\\
+
+$T$ & 温度($T_e=T_i$) & keV\\
+
+$n_e$ & 電子密度 & m$^{-3}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+理想気体の自由度3から、粒子1個あたり $\frac32T$ となる。\par
+
+純粋なD–Tでは $n_e=n_i=n$ なので $w=3nT$ である。\par
+
+不純物とHeがあると、準中性 $n_e=n_D+n_T+2n_{\rm He}+Zn_Z$ のため、同じ $n_e$ で燃料が減る。\par
+
+\paragraph{仮定} 等方的なMaxwell分布。高速α粒子のエネルギーは含めない。
+
+\paragraph{使えない場合} 高速イオン圧力が大きいと、測定される蓄積エネルギーより小さくなる。
+
+\paragraph{確認したこと} 単位: m$^{-3}$·J = J m$^{-3}$。
+
+\paragraph{文献} \cite{Freidberg2015}
+
+\paragraph{実装} \texttt{src/models/zero\_d.py: P0.cw}
+
+\begin{Verbatim}
+def cw(self): return 1.5*self.ntot*KEV
+\end{Verbatim}
+
+\subsection{制動放射}
+
+\begin{equation}p_{\rm br}=C_Bn_e^2Z_{\rm eff}T_e^{1/2},\quad C_B=5.34\times10^{-37}\end{equation}
+
+電子がイオンに曲げられるときに出すX線による損失。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$p_{\rm br}$ & 制動放射損失密度 & W m$^{-3}$\\
+
+$C_B$ & 係数 & W m$^{3}$ keV$^{-1/2}$\\
+
+$Z_{\rm eff}$ & 有効電荷 $\sum_jn_jZ_j^2/n_e$ & 無次元\\
+
+$n_e$ & 電子密度 & m$^{-3}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+Larmorの公式より、放射パワーは加速度の2乗に比例する。電荷 $Ze$ のイオンから距離 $b$ を通る電子の加速度は $\sim Ze^2/(4\pi\epsilon_0m_eb^2)$ である。\par
+
+衝突時間 $b/v$ をかけると、1回の放射は $\propto Z^2/(b^3v)$ となる。\par
+
+衝突頻度 $n_jv\,2\pi b\,\mathrm db$ をかけて積分すると、下限 $b_{\min}\sim\hbar/(m_ev)$ で決まり、$\propto n_en_jZ^2v$ になる。\par
+
+$v\propto T_e^{1/2}$ から温度依存性が出る。係数 $C_B$ は量子力学的なGaunt因子を含む文献値である。\par
+
+\paragraph{仮定} 光学的に薄い。非相対論的電子。
+
+\paragraph{使えない場合} 数十keV以上では相対論補正が効く。重い不純物の線放射は別に必要で、本研究では扱わない。
+
+\paragraph{確認したこと} 理想点火温度4.30 keVを再現。
+
+\paragraph{文献} \cite{Wurzel2022}
+
+\paragraph{実装} \texttt{src/models/zero\_d.py: p\_brem(T, p)}
+
+\begin{Verbatim}
+def p_brem(T, p): return C_BREM*p.n**2*p.zeff*np.sqrt(np.maximum(T, 0))
+\end{Verbatim}
+
+\subsection{エネルギー閉じ込め時間}
+
+\begin{equation}\tau_E=\frac{w}{p_{\rm loss}},\qquad \tau_E=\tau_0\Bigl(\frac{P}{P_0}\Bigr)^{-\alpha}\end{equation}
+
+加熱を止めたとき熱が抜けていく目安の時間。経験的に、加熱を強めるほど短くなる。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$\tau_E$ & エネルギー閉じ込め時間 & s\\
+
+$\alpha$ & パワー劣化指数 & 無次元\\
+
+$P$ & 正味加熱パワー密度 & W m$^{-3}$\\
+
+$\tau_0,P_0$ & 基準値 & s, W m$^{-3}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+第1式は定義で、輸送の中身を1つの数に押し込める。\par
+
+第2式は多数の装置のデータへの回帰で得た経験則である(IPB98(y,2)では $\alpha=0.69$)。定常では $P=w/\tau_E$ なので、$P$ を消去できる。\par
+
+\[P^{1-\alpha}=\frac{w}{\tau_0P_0^{\alpha}}\;\Rightarrow\;P\propto T^{1/(1-\alpha)}\]
+
+損失は $T$ の1乗より急に増える。$\alpha=0.69$ なら3.2乗である。\par
+
+\paragraph{仮定} 第2式は経験則であり、第一原理から導いたものではない。密度などは固定。
+
+\paragraph{使えない場合} 装置内だけで見た $\alpha$ は0.34–0.90とばらつく。燃焼プラズマでの成立は未検証。
+
+\paragraph{確認したこと} 本研究の再解析では $\alpha=0.70$(95\%区間 0.58–0.79)。
+
+\paragraph{文献} \cite{ITERPB1999,Verdoolaege2021}
+
+\paragraph{実装} \texttt{src/models/zero\_d.py: tau\_E(T, p)}
+
+\begin{Verbatim}
+def tau_E(T, p):
+    if p.alpha == 0: return p.tau*np.ones_like(np.asarray(T, float))
+    return p.tau*(np.maximum(p.paux+p_alpha(T, p), 1e-3)/p.pref)**(-p.alpha)
+\end{Verbatim}
+
+\subsection{エネルギー増倍率}
+
+\begin{equation}Q=\frac{p_{\rm fus}}{p_{\rm aux}}=\frac{5}{f_{\rm dep}}\frac{f_\alpha}{1-f_\alpha},\quad f_\alpha=\frac{p_\alpha}{p_{\rm aux}+p_\alpha}\end{equation}
+
+外から入れた加熱の何倍の核融合出力が出るか。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$Q$ & プラズマのエネルギー増倍率 & 無次元\\
+
+$f_\alpha$ & 加熱に占めるα加熱の割合 & 無次元\\
+
+$p_{\rm aux}$ & 外部加熱密度 & W m$^{-3}$\\
+
+$p_\alpha$ & α加熱密度 & W m$^{-3}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+$p_{\rm fus}\simeq5p_\alpha/f_{\rm dep}$ を定義に入れる。\par
+
+\[Q=\frac{5}{f_{\rm dep}}\frac{p_\alpha}{p_{\rm aux}},\qquad \frac{p_\alpha}{p_{\rm aux}}=\frac{f_\alpha}{1-f_\alpha}\]
+
+$Q=1$ が科学的ブレークイーブン、$Q=5$ で $f_\alpha=1/2$、点火は $Q\to\infty$ である。\par
+
+\paragraph{仮定} 定常状態。
+
+\paragraph{使えない場合} 発電所としての正味出力には、加熱装置と発電の効率が別に必要である。レーザー核融合の「ターゲット利得」とは分母が違う。
+
+\paragraph{確認したこと} $Q=5$で $f_\alpha=0.5$。
+
+\paragraph{文献} \cite{Wurzel2022}
+
+\paragraph{実装} \texttt{src/models/zero\_d.py: Q(T, p)}
+
+\begin{Verbatim}
+def Q(T, p): return p_fusion(T, p)/p.paux if p.paux > 0 else np.inf
+\end{Verbatim}
+
+\section{0次元の力学}
+
+加熱と損失をつなぐと、温度についての1本の微分方程式になる。その釣り合い点と安定性を調べる。
+
+\subsection{0次元エネルギー収支}
+
+\begin{equation}c_w\frac{\mathrm dT}{\mathrm dt}=p_{\rm aux}+p_\alpha(T)-\frac{c_wT}{\tau_E}-p_{\rm br}(T)\end{equation}
+
+モデル1の基本方程式。入る熱と出る熱の差で温度が変わる。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$T$ & 温度 & keV\\
+
+$t$ & 時間 & s\\
+
+$\tau_E$ & エネルギー閉じ込め時間 & s\\
+
+$p_{\rm aux}$ & 外部加熱密度 & W m$^{-3}$\\
+
+$p_\alpha$ & α加熱密度 & W m$^{-3}$\\
+
+$p_{\rm br}$ & 制動放射損失密度 & W m$^{-3}$\\
+
+$c_w$ & 温度から熱エネルギー密度への換算係数 & J m$^{-3}$ keV$^{-1}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+局所のエネルギー保存則 $\partial_tw+\nabla\cdot\mathbf q=p_{\rm source}-p_{\rm sink}$ をプラズマ体積で平均する。\par
+
+熱流束の表面積分は輸送損失である。これを $w/\tau_E$ と置く(閉じ込め時間の定義)。\par
+
+分布形状を固定し、密度を一定とすれば、残る変数は $T$ だけになる。\par
+
+規約A: $\tau_E$ は輸送だけを表し、制動放射を別に引く。規約B: $\tau_E$ が全損失を表すので、制動放射を引かない。両方で引くと二重計上になる。\par
+
+\paragraph{仮定} 一様または固定形状、$T_e=T_i$、密度一定、α粒子は即時減速。
+
+\paragraph{使えない場合} 分布形状や密度が変わる過渡現象、MHD不安定性は表せない。
+
+\paragraph{確認したこと} 数値解のエネルギー収支は相対誤差1.2×10$^{-7}$で閉じる。
+
+\paragraph{文献} \cite{Lawson1957,Wurzel2022}
+
+\paragraph{実装} \texttt{src/models/zero\_d.py: rhs(T, p), dTdt(T, p)}
+
+\begin{Verbatim}
+def rhs(T, p):
+    """dw/dt [W/m^3]."""
+    r = p.paux+p_alpha(T, p)-p_transport(T, p)
+    return r if p.rad_in_tau else r-p_brem(T, p)
+def dTdt(T, p): return rhs(T, p)/p.cw
+\end{Verbatim}
+
+\subsection{Lawson条件と三重積}
+
+\begin{equation}n\tau_E=\frac{3T}{\frac14\langle\sigma v\rangle E_\alpha-C_BT^{1/2}}\qquad(p_{\rm aux}=0)\end{equation}
+
+外部加熱なしで定常燃焼が存在するために必要な密度×閉じ込め時間。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$n\tau_E$ & Lawsonパラメータ & m$^{-3}$ s\\
+
+$nT\tau_E$ & 三重積 & keV m$^{-3}$ s\\
+
+$p_{\rm aux}$ & 外部加熱密度 & W m$^{-3}$\\
+
+$\langle\sigma v\rangle$ & 反応率係数 & m$^{3}$ s$^{-1}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+50:50の純D–Tで $p_{\rm aux}=0$、$\mathrm dT/\mathrm dt=0$ と置く。\par
+
+\[\frac{n^2}{4}\langle\sigma v\rangle E_\alpha=\frac{3nT}{\tau_E}+C_Bn^2T^{1/2}\]
+
+$n$ で割って $n\tau_E$ について解く。分母がゼロになる温度が理想点火温度4.3 keVで、それ以下ではどれだけ閉じ込めても点火しない。\par
+
+$T$ をかけたものが三重積である。10–20 keVでは $\langle\sigma v\rangle\propto T^2$ に近いので、温度にあまり依存しない便利な指標になる。\par
+
+\paragraph{仮定} 規約A、不純物なし、分布一様。
+
+\paragraph{使えない場合} 定常解の存在条件であり、安定性は何も言わない。分布形状を入れると値が変わる。
+
+\paragraph{確認したこと} 最小値 1.56×10$^{20}$ s/m$^{3}$(26 keV)は文献値1.6×10$^{20}$と一致。
+
+\paragraph{文献} \cite{Lawson1957,Wurzel2022}
+
+\paragraph{実装} \texttt{src/models/zero\_d.py: ignition\_tau(T, p), ignition\_fold(p)}
+
+\begin{Verbatim}
+def ignition_tau(T, p):
+    """tau_ref that makes T a paux=0 fixed point (inverse of the ignition contour)."""
+    pa = p_alpha(T, p); net = pa-(0 if p.rad_in_tau else p_brem(T, p))
+    return np.where(net > 0, p.cw*T/np.where(net > 0, net, 1)*(pa/p.pref)**p.alpha, np.nan)
+def ignition_fold(p):
+    """Minimum-tau point of the ignition contour (T, tau): the saddle-node at paux = 0."""
+    from scipy.optimize import minimize_scalar
+    T = np.geomspace(4.4 if not p.rad_in_tau else 1, 90, 3000); y = ignition_tau(T, p); i = int(np.nanargmin(y))
+    r = minimize_scalar(lambda x: float(ignition_tau(x, p)), bounds=(T[max(i-1, 0)], T[min(i+1, 2999)]), method='bounded', options={'xatol': 1e-10})
+    return float(r.x), float(r.fun)
+\end{Verbatim}
+
+\subsection{定常曲線}
+
+\begin{equation}p_{\rm aux}=L(T)-p_\alpha(T),\qquad L(T)=c_wT/\tau_E+p_{\rm br}\end{equation}
+
+すべての固定点は、この1本の曲線上にある。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$L(T)$ & 定常に必要な加熱密度 & W m$^{-3}$\\
+
+$\tau_E$ & エネルギー閉じ込め時間 & s\\
+
+$p_{\rm aux}$ & 外部加熱密度 & W m$^{-3}$\\
+
+$p_\alpha$ & α加熱密度 & W m$^{-3}$\\
+
+$p_{\rm br}$ & 制動放射損失密度 & W m$^{-3}$\\
+
+$c_w$ & 温度から熱エネルギー密度への換算係数 & J m$^{-3}$ keV$^{-1}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+定常条件を $p_{\rm aux}$ について解くだけで得られる。\par
+
+通常は「$p_{\rm aux}$ を与えて $T$ を求める」多価の問題だが、逆に見れば $T$ の1価関数になる。\par
+
+曲線が上がり、下がり、また上がる形なら、同じ $p_{\rm aux}$ に3つの $T$ が対応する。両端が安定、中央が不安定である。\par
+
+\paragraph{仮定} 密度と $\tau_0$ を固定。
+
+\paragraph{使えない場合} $p_{\rm aux}<0$ の部分は物理的に実現できない。
+
+\paragraph{確認したこと} 根の探索と独立に一致を確認(tests/test\_core.py)。
+
+\paragraph{実装} \texttt{src/models/zero\_d.py: paux\_of\_T(T, p)}
+
+\begin{Verbatim}
+def paux_of_T(T, p):
+    """Steady-state auxiliary power as an explicit function of T: every fixed point lies on this curve."""
+    return loss_nu(T, p)-p_alpha(T, p)
+\end{Verbatim}
+
+\subsection{線形成長率}
+
+\begin{equation}\lambda\tau_E=(1-\alpha)f_\alpha S(T)-1\end{equation}
+
+定常状態から少しずれたとき、ずれが育つ(正)か消える(負)か。規約Bで厳密。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$\lambda$ & 成長率 & s$^{-1}$\\
+
+$f_\alpha$ & 加熱に占めるα加熱の割合 & 無次元\\
+
+$\alpha$ & 閉じ込めのパワー劣化指数 & 無次元\\
+
+$S(T)$ & 反応率の対数勾配 & 無次元\\
+
+$\tau_E$ & エネルギー閉じ込め時間 & s\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+規約Bの式を $c_w\dot T=P-c_wT(P/P_0)^\alpha/\tau_0$ と書く。$P=p_{\rm aux}+p_\alpha(T)$ である。\par
+
+$T$ で微分する。第2項は $T$ を直接含む部分と、$P$ を通じた部分に分かれる。\par
+
+\[c_w\lambda=P^\prime-\frac{c_w}{\tau_E}-\alpha\frac{c_wT}{\tau_E}\frac{P^\prime}{P}\]
+
+固定点では $c_wT/\tau_E=P$ なので、$c_w\lambda=(1-\alpha)P^\prime-P/T$ となる。\par
+
+\[P^\prime=\frac{\mathrm dp_\alpha}{\mathrm dT}=\frac{Sp_\alpha}{T}=\frac{Sf_\alpha P}{T}\]
+
+両辺を $P/T=c_w/\tau_E$ で割ると結果を得る。不安定になるのは $(1-\alpha)f_\alpha S>1$ のときである。\par
+
+$\tau_E$ を加熱パワー $P$ ではなく損失パワー $P_L=w/\tau_E$ で決める場合は、$c_w\dot T=P-L(T)$、$L\propto T^{1/(1-\alpha)}$ となる。\par
+
+\[\lambda\tau_E=f_\alpha S(T)-\frac1{1-\alpha}\]
+
+これは上の結果を $1-\alpha$ で割ったものである。符号が変わる場所は同じで、緩和時間の絶対値だけが $1-\alpha$ 倍になる。\par
+
+\paragraph{仮定} 規約B、密度一定。$\tau_E$ は加熱パワーで決まるとする。
+
+\paragraph{使えない場合} α粒子の減速やイオン・電子の熱交換が遅い場合は、固有値が複数になる。
+
+\paragraph{確認したこと} 数値微分と一致。
+
+\paragraph{文献} \cite{Vold1986}
+
+\paragraph{実装} \texttt{src/models/zero\_d.py: growth(T, p)}
+
+\begin{Verbatim}
+def growth(T, p):
+    """lambda = d(dT/dt)/dT [1/s] (analytic)."""
+    pa = p_alpha(T, p); dpa = pa*dsigmav(T)/_sv(T); tE = tau_E(T, p)
+    ph = p.paux+pa
+    g = dpa-p.cw/tE*(1+p.alpha*T*dpa/ph)
+    if not p.rad_in_tau: g = g-0.5*p_brem(T, p)/T
+    return g/p.cw
+\end{Verbatim}
+
+\subsection{緩和時間の伸び(検証可能な予測)}
+
+\begin{equation}\frac{(\tau_{\rm relax}/\tau_E)_Q}{(\tau_{\rm relax}/\tau_E)_{Q\to0}}=\frac{1}{1-(1-\alpha)f_\alpha S(T)},\quad f_\alpha=\frac{Q}{Q+5}\end{equation}
+
+点火に達する前でも、$Q$が上がると温度の戻りが遅くなる。測定で反証できる。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$\tau_{\rm relax}$ & 小さな温度変化が1/eになる時間 & s\\
+
+$f_\alpha$ & 加熱に占めるα加熱の割合 & 無次元\\
+
+$\alpha$ & 閉じ込めのパワー劣化指数 & 無次元\\
+
+$S(T)$ & 反応率の対数勾配 & 無次元\\
+
+$\tau_E$ & エネルギー閉じ込め時間 & s\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+$\tau_{\rm relax}=-1/\lambda$ に成長率の式を入れる。\par
+
+$Q\to0$ では、$\tau_E$ を加熱パワーで決めるなら $\tau_{\rm relax}=\tau_E$、損失パワーで決めるなら $\tau_{\rm relax}=(1-\alpha)\tau_E$ となる。\par
+
+この値で割ると、どちらの場合も同じ式になる。測るべき量はこの比である。\par
+
+例: $\alpha=0.69$、$Q=10$、$T=10$ keVでは約2.1倍となる。\par
+
+\paragraph{仮定} 規約B、$f_{\rm dep}=1$、密度と閉じ込めモードが不変。$\tau_E$ は定義 $w/P$ の値。
+
+\paragraph{使えない場合} 実験では分布形状と密度の変化が混ざる。JET の $Q\approx 0.65$ では効果が約10\%しかなく、識別は難しい。
+
+\paragraph{確認したこと} 非線形方程式の摂動応答から測った値と一致。
+
+\paragraph{文献} \cite{Scheffer2009}
+
+\paragraph{実装} \texttt{experiments/zero.py: exp11, experiments/review.py: exp24}
+
+\section{分岐とカスプ}
+
+釣り合い点が生まれたり消えたりする条件を調べる。普遍的な標準形、臨界指数、ヒステリシスの法則はここから出る。
+
+\subsection{点火の折れ点(サドルノード)}
+
+\begin{equation}S(T_f)=\frac{1}{1-\alpha}\iff\min_T\,n\tau_ET^{\alpha/(1-\alpha)}\end{equation}
+
+Lawson図の最小点は、安定燃焼点と不安定点が生まれる点と同じである。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$T_f$ & 折れ点の温度 & keV\\
+
+$\alpha$ & 閉じ込めのパワー劣化指数 & 無次元\\
+
+$S(T)$ & 反応率の対数勾配 & 無次元\\
+
+$\tau_E$ & エネルギー閉じ込め時間 & s\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+$p_{\rm aux}=0$ では $f_\alpha=1$ なので、$\lambda=0$ は $(1-\alpha)S=1$ となる。\par
+
+一方、点火に必要な基準閉じ込め時間は $\tau_0\propto T\,p_\alpha^{-(1-\alpha)}$ である。\par
+
+\[\frac{\mathrm d\ln\tau_0}{\mathrm d\ln T}=1-(1-\alpha)S\]
+
+極小条件が $\lambda=0$ と同じ式になる。\par
+
+点火曲線上では $n\tau_E\propto T/\langle\sigma v\rangle$ なので、$T^s$ をかけて極値を取ると $1+s=S$ を得る。$s=\alpha/(1-\alpha)$ である。\par
+
+$\alpha=0$ なら $n\tau_E$、$\alpha=1/2$ なら三重積の最小点が力学的な意味を持つ。\par
+
+\paragraph{仮定} 規約B。規約Aでは制動放射の分だけずれる(25.7 → 26.0 keV)。
+
+\paragraph{使えない場合} 初等的な結果であり、既知の可能性が高い。新規性は主張しない。
+
+\paragraph{確認したこと} 最小点で計算した $\lambda$ はゼロ(数値精度内)。
+
+\paragraph{文献} \cite{Vold1986,Wurzel2022}
+
+\paragraph{実装} \texttt{src/models/zero\_d.py: ignition\_fold(p)}
+
+\begin{Verbatim}
+def ignition_fold(p):
+    """Minimum-tau point of the ignition contour (T, tau): the saddle-node at paux = 0."""
+    from scipy.optimize import minimize_scalar
+    T = np.geomspace(4.4 if not p.rad_in_tau else 1, 90, 3000); y = ignition_tau(T, p); i = int(np.nanargmin(y))
+    r = minimize_scalar(lambda x: float(ignition_tau(x, p)), bounds=(T[max(i-1, 0)], T[min(i+1, 2999)]), method='bounded', options={'xatol': 1e-10})
+    return float(r.x), float(r.fun)
+\end{Verbatim}
+
+\subsection{カスプ(ヒステリシスの端点)}
+
+\begin{equation}S+\frac{\mathrm d\ln S}{\mathrm d\ln T}=\frac{1}{1-\alpha},\qquad f_{\alpha,c}=\frac{1}{(1-\alpha)S(T_c)}\end{equation}
+
+2つの折れ点が合体する点。これより閉じ込めが悪いと、加熱を上げ下げしても静的なヒステリシスは起きない。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$T_c$ & カスプの温度 & keV\\
+
+$Q_c$ & カスプでの増倍率 & 無次元\\
+
+$\alpha$ & 閉じ込めのパワー劣化指数 & 無次元\\
+
+$S(T)$ & 反応率の対数勾配 & 無次元\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+定常曲線の1階・2階微分がともにゼロになる点を求める。規約Bでは $L\propto T^{1/(1-\alpha)}$ である。\par
+
+\[\frac{L}{1-\alpha}=Sp_\alpha\quad(\text{1階}),\qquad \frac{1}{1-\alpha}=S+\frac{\mathrm d\ln S}{\mathrm d\ln T}\quad(\text{2階})\]
+
+2階の条件は、1階の条件の両辺を対数微分したものである。左辺の傾きは $1/(1-\alpha)$、右辺の傾きは $S^\prime$ の分と $S$ の和になる。\par
+
+定常では $L=P$ なので、1階の条件から $f_\alpha=p_\alpha/P$ が決まり、$Q_c$ も決まる。\par
+
+密度、$\tau_0$、不純物は $L$ と $p_\alpha$ の倍率を変えるだけで、2つの式から消える。\par
+
+\paragraph{仮定} 規約B、$f_{\rm dep}=1$。
+
+\paragraph{使えない場合} $Q_c$ は安定性の普遍的な限界ではない。放射の扱いで約10から約40まで変わる。
+
+\paragraph{確認したこと} 曲線微分の重根と折れ点曲線の最小値の2通りで一致。
+
+\paragraph{実装} \texttt{src/models/zero\_d.py: cusp(p)}
+
+\begin{Verbatim}
+def cusp(p):
+    """Cusp in the (paux, tau_ref) plane at fixed density. Along the fold curve d tau/dT = -p_TT/p_Ttau, so the
+    cusp (p_T = p_TT = 0) is the minimum of fold_tau(T). Returns dict, or None if there is no interior minimum."""
+    T = np.geomspace(1.5, 75, 600); y = fold_tau(T, p)
+    if not np.isfinite(y).any(): return None
+    i = int(np.nanargmin(y))
+    if i in (0, len(T)-1) or not np.isfinite(y[i-1]*y[i+1]): return None
+    h = 2e-3; d = lambda x: float(np.log(fold_tau(x*np.exp(h), p)/fold_tau(x*np.exp(-h), p)))
+    Tc = brentq(d, T[i-1], T[i+1], xtol=1e-9); t = float(fold_tau(Tc, p)); q = p.with_(tau=t); pa = float(paux_of_T(Tc, q)); Tf, tf = ignition_fold(p)
+    return dict(T=float(Tc), tau=t, paux=pa, Q=float(p_fusion(Tc, q)/pa) if pa > 0 else np.inf, T_ign=Tf, tau_ign=tf, ratio=t/tf)
+\end{Verbatim}
+
+\subsection{カスプ標準形}
+
+\begin{equation}\dot x=h+rx-x^3,\qquad V(x)=-hx-\frac r2x^2+\frac14x^4\end{equation}
+
+カスプのごく近くでは、収支方程式がこの普遍的な形になる。Landau型に見えるが自由エネルギーではない。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$x$ & カスプからの温度のずれ(規格化) & 無次元\\
+
+$r$ & 閉じ込めに対応する制御変数 & 無次元\\
+
+$h$ & 加熱に対応する制御変数 & 無次元\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+$F(T)=\dot T$ をカスプの周りで3次まで展開する。カスプでは $F=F^\prime=F^{\prime\prime}=0$ である。\par
+
+\[\dot u=\epsilon_0+\epsilon_1u+\epsilon_2u^2+\tfrac16F^{\prime\prime\prime}u^3+\cdots,\qquad F^{\prime\prime\prime}<0\]
+
+原点を $u\to u+\delta$ とずらして2次の項を消し、$u$ と $t$ を規格化すると標準形になる。\par
+
+$h=0,r>0$ で $x=\pm\sqrt r$ より $\beta=1/2$ となる。$r=0$ で $x=h^{1/3}$ より $\delta=3$ となる。$r<0,h=0$ で $\partial x/\partial h=1/|r|$ より $\gamma=1$ となる。\par
+
+これらの指数は、滑らかな関数のTaylor展開だけから出る。多体の協同現象の証拠にはならない。\par
+
+\paragraph{仮定} カスプ近傍のみ。
+
+\paragraph{使えない場合} 温度の全域に偶数次だけの $a\phi^2+b\phi^4+c\phi^6$ を当てはめる根拠はない。エネルギー収支に $\phi\to-\phi$ の対称性がないからである。
+
+\paragraph{確認したこと} 0次元モデルで $\beta=0.500$、$1/\delta=0.334$、$\gamma=1.002$。
+
+\paragraph{文献} \cite{Hohenberg1977}
+
+\paragraph{実装} \texttt{experiments/zero.py: exp16}
+
+\subsection{有効ポテンシャル}
+
+\begin{equation}V(T)=-\int^TF(T^\prime)\,\mathrm dT^\prime,\qquad \dot T=-V^\prime(T)\end{equation}
+
+温度を「谷を転がる玉」と見なすための補助関数。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$V$ & 有効ポテンシャル & keV$^{2}$ s$^{-1}$\\
+
+$F$ & 温度の変化率 & keV s$^{-1}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+1変数なら $F$ は必ず積分できるので、$V$ は常に存在する。\par
+
+$\dot V=V^\prime\dot T=-F^2\le0$ なので、$V$ は時間とともに減る。\par
+
+2変数以上では $\partial F_1/\partial x_2=\partial F_2/\partial x_1$ が必要で、モデル2では成り立たない。その場合ポテンシャルは存在しない。\par
+
+\paragraph{仮定} 1変数・自律系。
+
+\paragraph{使えない場合} 熱力学の自由エネルギーではない。変数を $w$ に変えると形も変わる。
+
+\paragraph{確認したこと} 極小・極大が固定点と一致。
+
+\paragraph{実装} \texttt{experiments/zero.py: exp03}
+
+\subsection{臨界減速}
+
+\begin{equation}\tau_{\rm relax}\propto|\mu-\mu_f|^{-1/2}\ (\text{折れ点}),\qquad\propto|r|^{-1}\ (\text{カスプ})\end{equation}
+
+分岐に近づくほど、元に戻るのが遅くなる。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$\mu$ & 制御変数 & 任意\\
+
+$\mu_f$ & 折れ点での値 & 任意\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+折れ点の近くは $\dot x=\mu-x^2$ で表せる。安定解は $x=\sqrt\mu$、固有値は $-2\sqrt\mu$ である。\par
+
+カスプでは $h=0$ に沿って固有値が $r$(低温側)または $-2r$ となり、1次で消える。\par
+
+折れ点を少し通り過ぎた場合も、消えた固定点の跡を通るのに $\int\mathrm dx/(|\mu|+x^2)=\pi/\sqrt{|\mu|}$ の時間がかかる。\par
+
+\paragraph{仮定} 決定論的な方程式。
+
+\paragraph{使えない場合} 分岐一般の性質であり、相転移の証明にはならない。
+
+\paragraph{確認したこと} 数値の指数 −0.498、−1.000、−0.506。
+
+\paragraph{文献} \cite{Scheffer2009}
+
+\paragraph{実装} \texttt{experiments/zero.py: exp08, exp11}
+
+\subsection{掃引速度とループ面積}
+
+\begin{equation}A(v)=A_0+Cv^{2/3}\ (\text{双安定}),\qquad A(v)\propto v\ (\text{単安定})\end{equation}
+
+静的な双安定と、応答の遅れによる見かけのループを区別する方法。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$A$ & $(p_{\rm aux},T)$面でのループ面積(規格化) & keV\\
+
+$v$ & 掃引速度 & s$^{-1}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+単安定では遅れは $\tau_{\rm relax}v$ に比例し、面積も $v$ に比例して消える。\par
+
+折れ点を速さ $v$ で通ると $\dot x=vt-x^2$ となる(変数の向きは状況による)。$x=v^{1/3}X,\ t=v^{-1/3}s$ と置くと、$v$ が消える。\par
+
+したがって、折れ点を過ぎてから飛び移るまでの遅れは $\mu=vt\sim v^{2/3}$ となる。これが面積の補正になる。\par
+
+\paragraph{仮定} 掃引が緩和より十分遅い。
+
+\paragraph{使えない場合} 揺らぎが強いと、遅い極限で確率的な切り替えが起こり、ループは縮む。L–H遷移も静的なループを作る。
+
+\paragraph{確認したこと} 数値の指数: 双安定0.673、単安定1.000。
+
+\paragraph{文献} \cite{Kim2011}
+
+\paragraph{実装} \texttt{experiments/zero.py: exp07}
+
+\section{多変数モデル}
+
+現実に近づけるため、電子とイオンの温度差、燃料の消費、He灰、閉じ込めの遷移を加える。変数が増えると、1変数では起こりえなかった振動が現れる。
+
+\subsection{2温度モデル}
+
+\begin{equation}\begin{aligned}\tfrac32n_e\dot T_e&=\eta_ep_{\rm aux}+(1-f_i)p_\alpha-\tfrac{3n_eT_e}{2\tau_E}-p_{ei}-p_{\rm br}\\ \tfrac32n_i\dot T_i&=(1-\eta_e)p_{\rm aux}+f_ip_\alpha-\tfrac{3n_iT_i}{2\tau_E}+p_{ei}\end{aligned}\end{equation}
+
+電子とイオンの温度を分けたモデル2。α粒子はまず電子を温め、核融合はイオン温度で決まる。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$T_e,T_i$ & 電子温度・イオン温度 & keV\\
+
+$\eta_e$ & 外部加熱の電子への割合 & 無次元\\
+
+$f_i$ & α粒子エネルギーのイオンへの割合 & 無次元\\
+
+$p_{ei}$ & 電子からイオンへの熱移動 & W m$^{-3}$\\
+
+$n_e$ & 電子密度 & m$^{-3}$\\
+
+$\tau_E$ & エネルギー閉じ込め時間 & s\\
+
+$p_{\rm aux}$ & 外部加熱密度 & W m$^{-3}$\\
+
+$p_\alpha$ & α加熱密度 & W m$^{-3}$\\
+
+$p_{\rm br}$ & 制動放射損失密度 & W m$^{-3}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+電子とイオンそれぞれについて、体積平均したエネルギー保存を書く。\par
+
+衝突による熱交換 $p_{ei}$ は、2式を足すと打ち消す。全エネルギーはモデル1と同じ形で保存される。\par
+
+放射は電子だけが出す。\par
+
+\paragraph{仮定} $\eta_e=0.5$、電子とイオンの $\tau_E$ は等しいと仮定。
+
+\paragraph{使えない場合} ITG乱流などによるイオン・電子の輸送差は入っていない。
+
+\paragraph{確認したこと} 密度を上げて熱交換を強めるとモデル1に近づく。
+
+\paragraph{文献} \cite{Guazzotto2017}
+
+\paragraph{実装} \texttt{src/models/multi\_d.py: rhs2(t, y, p)}
+
+\begin{Verbatim}
+def rhs2(t, y, p):
+    m = terms2(y, p)
+    de = p.paux*p.fe_aux+m['pa']*(1-m['fi'])-m['Le']-m['pei']-m['pb']
+    di = p.paux*(1-p.fe_aux)+m['pa']*m['fi']-m['Li']+m['pei']
+    return np.array([de/m['ce'], di/m['ci']])
+\end{Verbatim}
+
+\subsection{電子・イオン間の熱交換}
+
+\begin{equation}p_{ei}=\frac32n_e\nu_{\rm eq}(T_e-T_i),\qquad\nu_{\rm eq}\propto\frac{n\ln\Lambda}{T_e^{3/2}}\end{equation}
+
+クーロン衝突による温度の均一化。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$\nu_{\rm eq}$ & 温度緩和率 & s$^{-1}$\\
+
+$\ln\Lambda$ & クーロン対数 & 無次元\\
+
+$n_e$ & 電子密度 & m$^{-3}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+クーロン衝突の運動量移行断面積は $\propto\ln\Lambda/v^4$ なので、衝突頻度は $n\sigma v\propto n/v^3\propto n/T_e^{3/2}$ となる。\par
+
+質量差のため、1回の衝突で渡せるエネルギーは $m_e/m_i$ 倍に減る。\par
+
+係数はNRL公式集の形を使う。$T_e\gg(m_e/m_i)T_i$ を仮定している。\par
+
+\paragraph{仮定} Maxwell分布、小角散乱の重ね合わせ。
+
+\paragraph{使えない場合} 強い磁場や速度分布のゆがみは無視する。
+
+\paragraph{確認したこと} 15 keV, 10$^{20}$ m$^{-3}$で緩和時間は約0.8 s。
+
+\paragraph{文献} \cite{Stix1972}
+
+\paragraph{実装} \texttt{src/physics/collisions.py: nu\_eq(ne, Te)}
+
+\begin{Verbatim}
+def nu_eq(ne, Te, A=2.5, Z2n_over_ne=1.0):
+    """Temperature equilibration rate [1/s], dTe/dt = nu (Ti-Te), using Te >> (me/mi) Ti."""
+    me, mi = 9.1093837e-28, A*1.67262192e-24
+    return 1.8e-19*np.sqrt(me*mi)*ne*1e-6*Z2n_over_ne*coulomb_log(ne, Te)/(mi*np.maximum(Te, 0.05)*1e3)**1.5
+\end{Verbatim}
+
+\subsection{α粒子エネルギーのイオンへの割合}
+
+\begin{equation}f_i=\frac1x\int_0^x\frac{\mathrm dy}{1+y^{3/2}},\quad x=\frac{E_\alpha}{E_c},\quad E_c=14.8A_\alpha\bar Z^{2/3}T_e\end{equation}
+
+減速中のα粒子が、どれだけをイオンに直接渡すか。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$E_c$ & 臨界エネルギー & keV\\
+
+$A_\alpha$ & α粒子の質量数 4 & 無次元\\
+
+$\bar Z$ & $\sum_jn_jZ_j^2/(n_eA_j)$ & 無次元\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+減速方程式は $\mathrm dE/\mathrm dt=-(2E/\tau_s)[1+(E_c/E)^{3/2}]$ である。第1項が電子、第2項がイオンによる摩擦を表す。\par
+
+イオンへ渡る割合は $(E_c/E)^{3/2}/[1+(E_c/E)^{3/2}]=1/[1+(E/E_c)^{3/2}]$ である。\par
+
+これを $E_\alpha$ から0まで積分し、$E_\alpha$ で割る。$y=E/E_c$ と置くと上式になる。\par
+
+\paragraph{仮定} 古典的な減速。ピッチ角拡散と熱化エネルギーを無視。
+
+\paragraph{使えない場合} 高速イオンの不安定性による輸送があると成り立たない。
+
+\paragraph{確認したこと} 閉じた式と数値積分が一致。10 keVで約17\%。
+
+\paragraph{文献} \cite{Stix1972}
+
+\paragraph{実装} \texttt{src/physics/collisions.py: ion\_heating\_fraction(Te)}
+
+\begin{Verbatim}
+def ion_heating_fraction(Te, zbar=0.4133):
+    """Fraction of alpha energy given to ions: (1/x) int_0^x dy/(1+y^1.5), x = E_alpha/E_crit (closed form)."""
+    x = E_ALPHA_KEV/critical_energy(Te, zbar); u = np.sqrt(x)
+    F = 2*(np.log((1-u+u*u)/(1+u)**2)/6 + (np.arctan((2*u-1)/np.sqrt(3))+np.pi/6)/np.sqrt(3))
+    return F/x
+\end{Verbatim}
+
+\subsection{粒子バランス}
+
+\begin{equation}\begin{aligned}\dot n_{D}&=\tfrac12\mathcal S-\frac{n_D}{\rho_p\tau_E}-n_Dn_T\langle\sigma v\rangle\\ \dot n_{\rm He}&=n_Dn_T\langle\sigma v\rangle-\frac{n_{\rm He}}{\rho\,\tau_E}\end{aligned}\end{equation}
+
+燃料の補給・損失・燃焼と、燃えかす(He灰)の蓄積。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$\mathcal S$ & 燃料供給率 & m$^{-3}$ s$^{-1}$\\
+
+$\rho_p$ & 燃料の粒子閉じ込め時間/$\tau_E$ & 無次元\\
+
+$\rho$ & Heの実効閉じ込め時間/$\tau_E$ & 無次元\\
+
+$\tau_E$ & エネルギー閉じ込め時間 & s\\
+
+$\langle\sigma v\rangle$ & 反応率係数 & m$^{3}$ s$^{-1}$\\
+
+$n_D,n_T$ & 重水素・三重水素の数密度 & m$^{-3}$\\
+
+$n_{\rm He}$ & ヘリウム灰の数密度 & m$^{-3}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+各粒子種の連続の式を体積平均する。\par
+
+Heは壁で跳ね返って戻るため、実効閉じ込め時間は $\tau_{\rm He}/(1-R)$ と長くなる($R$ はリサイクル率)。\par
+
+定常では $n_{\rm He}=\rho\tau_En_Dn_T\langle\sigma v\rangle$ となる。燃えるほど灰がたまり、燃料が薄まる。この負のフィードバックが遅れて効くため、振動が起こりうる。\par
+
+\paragraph{仮定} 体積平均。準中性。$\rho_p=3$ は仮定値。
+
+\paragraph{使えない場合} 周辺の中性粒子や不純物の壁相互作用は扱わない。
+
+\paragraph{確認したこと} 粒子収支は相対誤差3.9×10$^{-9}$で閉じる。
+
+\paragraph{文献} \cite{Stotler1991}
+
+\paragraph{実装} \texttt{src/models/multi\_d.py: rhs3(t, y, p)}
+
+\begin{Verbatim}
+def rhs3(t, y, p):
+    m = terms3(y, p); Te, Ti, nD, nT, nH, Wf = y; k = 1/m['tE']
+    dD = p.fD*m['S']-nD*k/p.rho_p-m['R']; dT = (1-p.fD)*m['S']-nT*k/p.rho_p-m['R']; dH = m['R']-nH*k/p.rho_he
+    dne = dD+dT+2*dH; dni = dD+dT+dH
+    We, Wi = 1.5*m['ne']*Te*KEV, 1.5*m['ni']*Ti*KEV
+    de = p.paux*p.fe_aux+m['pa']*(1-m['fi'])-We*k-m['pei']-m['pb']; di = p.paux*(1-p.fe_aux)+m['pa']*m['fi']-Wi*k/p.tau_ratio+m['pei']
+    return np.array([(de/KEV-1.5*Te*dne)/(1.5*m['ne']), (di/KEV-1.5*Ti*dni)/(1.5*m['ni']), dD, dT, dH, p.f_dep*m['R']*E_ALPHA-m['pa']])
+\end{Verbatim}
+
+\subsection{高速α粒子の遅れ}
+
+\begin{equation}\dot W_f=f_{\rm dep}n_Dn_T\langle\sigma v\rangle E_\alpha-\frac{W_f}{\tau_{\rm sd}},\qquad p_\alpha=\frac{W_f}{\tau_{\rm sd}}\end{equation}
+
+生まれたα粒子が熱を渡し終わるまでの時間差を表す。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$W_f$ & 高速α粒子のエネルギー密度 & J m$^{-3}$\\
+
+$\tau_{\rm sd}$ & 減速時間 & s\\
+
+$p_\alpha$ & α加熱密度 & W m$^{-3}$\\
+
+$\langle\sigma v\rangle$ & 反応率係数 & m$^{3}$ s$^{-1}$\\
+
+$n_D,n_T$ & 重水素・三重水素の数密度 & m$^{-3}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+エネルギー別の分布を追う代わりに、全エネルギー $W_f$ が1つの時間 $\tau_{\rm sd}$ で熱に変わるとする。\par
+
+定常では $p_\alpha=f_{\rm dep}RE_\alpha$ に戻る。\par
+
+減速時間は $\tau_{\rm sd}=\frac{\tau_s}{3}\ln[1+(E_\alpha/E_c)^{3/2}]$ である。減速方程式を積分すると得られる。\par
+
+\paragraph{仮定} 1つの時定数による近似。
+
+\paragraph{使えない場合} エネルギー分布の詳細や軌道損失は表せない。
+
+\paragraph{確認したこと} 定常値がモデル2と一致。
+
+\paragraph{文献} \cite{Stix1972}
+
+\paragraph{実装} \texttt{src/physics/collisions.py: alpha\_slowing\_time(ne, Te)}
+
+\begin{Verbatim}
+def alpha_slowing_time(ne, Te):
+    """Time [s] for an alpha to slow from birth energy to thermal."""
+    ts = 6.27e8*4*(np.maximum(Te, 0.05)*1e3)**1.5/(4*ne*1e-6*coulomb_log(ne, Te))
+    return ts/3*np.log(1+(E_ALPHA_KEV/critical_energy(Te))**1.5)
+\end{Verbatim}
+
+\subsection{多変数の安定性とHopf分岐}
+
+\begin{equation}J_{ij}=\frac{\partial f_i}{\partial x_j}\Big|_{x^*},\qquad\det(J-\lambda I)=0,\quad\lambda=\pm i\omega\end{equation}
+
+固定点の周りの線形化。複素固有値の実部が正になると、振動しながら不安定になる。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$J$ & Jacobian & 成分による\\
+
+$\lambda$ & 固有値 & s$^{-1}$\\
+
+$\omega$ & 振動の角周波数 & s$^{-1}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+$\mathbf x=\mathbf x^*+\delta$ と置き、1次まで展開すると $\dot\delta=J\delta$ となる。\par
+
+解は $e^{\lambda t}$ の重ね合わせで、全固有値の実部が負なら安定である。\par
+
+1変数では $\lambda$ は実数しかなく、Hopf分岐は起こらない。燃焼と灰のように、速い正のフィードバックと遅い負のフィードバックがあって初めて起こる。\par
+
+\paragraph{仮定} 固定点の近傍。
+
+\paragraph{使えない場合} 線形解析では、振動が有限振幅で止まるか発散するかは分からない。非線形計算が必要である。
+
+\paragraph{確認したこと} モデル3: $\tau_{\rm He}^*/\tau_E\approx7.9$で複素固有値の実部が0を横切る。
+
+\paragraph{文献} \cite{Mitarai1988}
+
+\paragraph{実装} \texttt{src/models/multi\_d.py: jac, continuation}
+
+\begin{Verbatim}
+def jac(f, y, p, scale=None):
+    """Central-difference Jacobian in scaled variables (eigenvalues are independent of the scaling)."""
+    y = np.asarray(y, float); s = np.ones_like(y) if scale is None else scale; n = len(y); J = np.zeros((n, n))
+    for j in range(n):
+        h = 1e-5*max(abs(y[j]/s[j]), 1e-3); d = np.zeros(n); d[j] = h*s[j]
+        J[:, j] = (f(0, y+d, p)-f(0, y-d, p))/(2*h)/s
+    return J
+def continuation(f, y0, p, name, mu0, ds=0.02, steps=600, scale=None, mu_scale=1.0, bounds=(0, np.inf)):
+    """Pseudo-arclength continuation of f(y;mu)=0. Passes folds and follows unstable branches."""
+    s = np.ones(len(y0)) if scale is None else scale; n = len(y0)
+    G = lambda X: f(0, X[:n]*s, p.with_(**{name: X[n]*mu_scale}))/s
+    def DG(X):
+        J = np.zeros((n, n+1))
+        for j in range(n+1):
+            h = 1e-6*max(abs(X[j]), 1e-2); d = np.zeros(n+1); d[j] = h; J[:, j] = (G(X+d)-G(X-d))/(2*h)
+        return J
+    X = np.append(np.asarray(y0)/s, mu0/mu_scale); t = np.linalg.svd(DG(X))[2][-1]; t *= np.sign(t[n]) or 1
+    out = []
+    for _ in range(steps):
+        out.append(X.copy()); ok = False
+        while not ok and ds > 1e-6:
+            Y = X+ds*t
+            for _ in range(12):
+                R = np.append(G(Y), t@(Y-X)-ds); d = np.linalg.solve(np.vstack([DG(Y), t]), -R); Y = Y+d
+                if np.max(np.abs(d)) < 1e-10: ok = True; break
+            if not ok: ds /= 2
+        if not ok: break
+        tn = np.linalg.svd(DG(Y))[2][-1]; t = tn*np.sign(tn@t); X = Y; ds = min(ds*1.1, 0.05)
+        if not bounds[0] <= X[n]*mu_scale <= bounds[1]: break
+    A = np.array(out); return A[:, :n]*s, A[:, n]*mu_scale
+\end{Verbatim}
+
+\subsection{Kim–Diamondモデル(L–H遷移、探索的)}
+
+\begin{equation}\begin{aligned}\dot{\mathcal E}&=\mathcal N\mathcal E-a_1\mathcal E^2-a_2V^2\mathcal E-a_3V_{ZF}^2\mathcal E\\ \dot V_{ZF}&=\frac{b_1\mathcal EV_{ZF}}{1+b_2V^2}-b_3V_{ZF}\\ \dot{\mathcal N}&=-c_1\mathcal E\mathcal N-c_2\mathcal N+q,\quad V=d\,\mathcal N^2\end{aligned}\end{equation}
+
+乱流(被食者)と帯状流(捕食者)の競合でL–H遷移を表す簡約モデル。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$\mathcal E$ & 乱流強度 & 無次元\\
+
+$V_{ZF}$ & 帯状流 & 無次元\\
+
+$\mathcal N$ & 圧力勾配 & 無次元\\
+
+$q$ & 加熱による駆動 & 無次元\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+乱流は圧力勾配で育ち、自分自身・平均流・帯状流で抑えられる。\par
+
+帯状流は乱流のReynolds応力で育ち、衝突で減衰する。\par
+
+圧力勾配は加熱で育ち、乱流輸送と新古典輸送で減る。\par
+
+勾配が十分大きいと平均流 $V=d\mathcal N^2$ が乱流を消し、H-modeになる。消えた後は $\mathcal N=q/c_2$ で維持されるので、加熱を下げてもすぐには戻らない。これがヒステリシスになる。\par
+
+\paragraph{仮定} 係数は同モデルで使われる値。燃焼との結合(加熱で駆動、H-modeで$\tau_E$が2倍)は本研究の仮定。
+
+\paragraph{使えない場合} 特定の装置に合わせていない。定性的な議論にだけ使う。
+
+\paragraph{確認したこと} 後退遷移の理論値0.563に対し、掃引計算0.501(掃引の遅れ)。
+
+\paragraph{文献} \cite{Kim2003,Diamond1994}
+
+\paragraph{実装} \texttt{src/models/lh.py: kd, coupled}
+
+\begin{Verbatim}
+def kd(E, V, N, Q, c=C):
+    s = c['d']*N*N
+    # constant seed 1e-7: background fluctuations that keep E and V from decaying to numerical zero in H-mode
+    return np.array([1e-7+E*N-c['a1']*E*E-c['a2']*s*s*E-c['a3']*V*V*E, 1e-7+c['b1']*E*V/(1+c['b2']*s*s)-c['b3']*V, -c['c1']*E*N-c['c2']*N+Q])
+def coupled(p, paux_t, tend, y0, H=2.0, p_LH=6e4, q0=0.55, t_fast=0.01, t_h=0.3, coupled_to_alpha=True, n=4000):
+    """y = [T, h, E, V, N]. With coupled_to_alpha=False only p_aux drives the L-H model."""
+    def f(t, y):
+        T, h, E, V, N = y; pa = float(z.p_alpha(max(T, 0.05), p)); px = paux_t(t)
+        ph = px+(pa if coupled_to_alpha else 0.0); q = p.with_(paux=px, tau=p.tau*(1+(H-1)*h)); k = kd(E, V, N, q0*ph/p_LH)/t_fast
+        return [float(z.dTdt(max(T, 0.05), q)), (1/(1+(E/0.1)**2)*(N > 0.5)-h)/t_h, *k]
+    return solve_ivp(f, (0, tend), y0, t_eval=np.linspace(0, tend, n), method='LSODA', rtol=1e-6, atol=1e-9, max_step=0.05)
+\end{Verbatim}
+
+\section{揺らぎ}
+
+揺らぎを入れると、状態は確率的に切り替わりうる。その頻度を計算する。
+
+\subsection{確率微分方程式}
+
+\begin{equation}\mathrm dT=F(T)\,\mathrm dt-\sigma\sqrt{2\tau_c}\,\frac{T}{\tau_E}\circ\mathrm dW\end{equation}
+
+閉じ込めの揺らぎを入れたモデル4。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$\sigma$ & 損失率の相対揺らぎの標準偏差 & 無次元\\
+
+$\tau_c$ & 揺らぎの相関時間 & s\\
+
+$W$ & Wiener過程 & s$^{1/2}$\\
+
+$\tau_E$ & エネルギー閉じ込め時間 & s\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+損失率を $(1+\zeta(t))/\tau_E$ と置く。$\zeta$ は分散 $\sigma^2$、相関時間 $\tau_c$ のOrnstein–Uhlenbeck過程である。\par
+
+$\tau_c\to0$ で $\zeta\,\mathrm dt\to\sigma\sqrt{2\tau_c}\,\mathrm dW$ となる。相関が $\sigma^2e^{-|t|/\tau_c}$ で、その時間積分が $2\sigma^2\tau_c$ だからである。\par
+
+有限の相関時間を持つ雑音の極限はStratonovich解釈になる(Wong–Zakaiの定理)。\par
+
+\[F_{\rm Ito}=F+\frac12gg^\prime=F+\frac{\sigma^2\tau_cT}{\tau_E^2},\qquad g=\sigma\sqrt{2\tau_c}\,T/\tau_E\]
+
+雑音の強さが $T$ に比例する(乗法性)ため、解釈の違いが結果に出る。\par
+
+\paragraph{仮定} 揺らぎは体積全体で一様。$\tau_E$ 一定。
+
+\paragraph{使えない場合} 燃焼プラズマの $\sigma$ の実測値はない。$\sigma$ は走査した値で、実験値ではない。
+
+\paragraph{確認したこと} 時間刻みを64倍変えても統計誤差内で一致。
+
+\paragraph{文献} \cite{Hanggi1990}
+
+\paragraph{実装} \texttt{src/models/stochastic.py: path(...)}
+
+\begin{Verbatim}
+def path(T0, c, sp, st, tc, dt, n, every, seed, white, ito, Tlo, Thi):
+    """One trajectory. Returns (samples, first time T<Tlo or T>Thi, or -1)."""
+    np.random.seed(seed); T = T0; zp = zt = 0.0; out = np.empty(n//every); hit = -1.0; a = np.exp(-dt/tc); b = np.sqrt(1-a*a); sq = np.sqrt(2*tc*dt)
+    for i in range(n):
+        if white:
+            gp = sp*c[1]/c[0]*sq; gt = -st*T*c[3]*sq
+            T += drift(T, c, 0.0, 0.0)*dt+gp*np.random.randn()+gt*np.random.randn()+(0.0 if ito else 0.5*(st*c[3])**2*2*tc*T*dt)
+        else:
+            zp = a*zp+b*sp*np.random.randn(); zt = a*zt+b*st*np.random.randn(); T += drift(T, c, zp, zt)*dt
+        T = max(T, 0.05)
+        if (i+1) % every == 0: out[(i+1)//every-1] = T
+        if hit < 0 and (T < Tlo or T > Thi): hit = (i+1)*dt; 
+        if hit > 0 and every >= n: break
+    return out, hit
+\end{Verbatim}
+
+\subsection{Fokker–Planck方程式と定常分布}
+
+\begin{equation}\partial_tp=-\partial_T(F_{\rm Ito}\,p)+\tfrac12\partial_T^2(g^2p),\qquad p_{\rm st}=\frac{\mathcal C}{g^2}\exp\int\frac{2F_{\rm Ito}}{g^2}\mathrm dT\end{equation}
+
+温度の確率分布の時間変化と、長時間後の分布。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$p$ & 確率密度 & keV$^{-1}$\\
+
+$g$ & 雑音の振幅 & keV s$^{-1/2}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+Itôの公式で任意関数 $h(T)$ の期待値の時間微分を取り、部分積分すると得られる。\par
+
+定常で確率流がゼロ(反射壁)と置く。\par
+
+\[F_{\rm Ito}p-\frac12\frac{\mathrm d(g^2p)}{\mathrm dT}=0\]
+
+$g^2p$ についての1階方程式として解ける。\par
+
+双安定なら分布は2つの山を持つ。これは2つの状態が「確率的に行き来する」ことを示すだけで、熱力学的な相の共存とは違う。\par
+
+\paragraph{仮定} 白色雑音、反射境界。
+
+\paragraph{使えない場合} 有色雑音では近似になる。
+
+\paragraph{確認したこと} 1に規格化されることをテストで確認。
+
+\paragraph{文献} \cite{Hanggi1990}
+
+\paragraph{実装} \texttt{src/models/stochastic.py: fokker\_planck(...)}
+
+\begin{Verbatim}
+def fokker_planck(p, sp, st, tc, ito=False, lo=0.3, hi=90, m=40001):
+    """Stationary density on [lo,hi] with reflecting walls for white noise (alpha = 0), analytic quadrature."""
+    x = np.linspace(lo, hi, m); f = z.dTdt(x, p); g2 = 2*tc*((sp*p.paux/p.cw)**2+(st*x/p.tau)**2)
+    if not ito: f = f+0.5*2*tc*(st/p.tau)**2*x
+    lnp = 2*ct(f/g2, x, initial=0)-np.log(g2); d = np.exp(lnp-lnp.max()); return x, d/np.trapezoid(d, x)
+\end{Verbatim}
+
+\subsection{平均脱出時間}
+
+\begin{equation}\tau_{\rm esc}\simeq\frac{2\pi}{\sqrt{V^{\prime\prime}(T_s)|V^{\prime\prime}(T_u)|}}\,e^{\Delta\Phi},\quad\Delta\Phi=\int_{T_s}^{T_u}\frac{-2F}{g^2}\mathrm dT\end{equation}
+
+揺らぎだけで不安定点を越えるまでの平均時間。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$\tau_{\rm esc}$ & 平均脱出時間 & s\\
+
+$T_s,T_u$ & 安定点・不安定点 & keV\\
+
+$\Delta\Phi$ & 障壁の高さ/雑音強度 & 無次元\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+脱出時間 $m(T)$ は後退方程式 $F_{\rm Ito}m^\prime+\frac12g^2m^{\prime\prime}=-1$ を満たす。脱出点で $m=0$、反対側で $m^\prime=0$ とする。\par
+
+1階方程式として2回積分すると厳密解を得る。計算ではこの厳密解を使う。\par
+
+雑音が弱いときは、積分を安定点と不安定点の周りのガウス積分で近似でき、Kramersの式になる。\par
+
+$\Delta\Phi\propto1/\sigma^2$ なので、揺らぎを半分にすると指数の中身は4倍になる。\par
+
+\paragraph{仮定} 白色雑音。Kramersの式は $\Delta\Phi\gg1$ のとき。$V$ は $\dot T=-V^\prime$ の有効ポテンシャル。
+
+\paragraph{使えない場合} $\sigma=0.1$では宇宙年齢をはるかに超える。現実の遷移は揺らぎより制御変数の変化で起こると予想される。
+
+\paragraph{確認したこと} $\sigma=0.6$: 直接計算792±36 s、厳密解779 s。
+
+\paragraph{文献} \cite{Hanggi1990}
+
+\paragraph{実装} \texttt{src/models/stochastic.py: mfpt(...)}
+
+\begin{Verbatim}
+def mfpt(p, sp, st, tc, T0, Texit, ito=False, lo=0.3, hi=90, m=40001):
+    """Mean first-passage time T0 -> Texit from the backward equation (white noise), reflecting far wall."""
+    up = Texit > T0; x = np.linspace(lo, Texit, m) if up else np.linspace(Texit, hi, m)
+    f = z.dTdt(x, p); g2 = 2*tc*((sp*p.paux/p.cw)**2+(st*x/p.tau)**2)
+    if not ito: f = f+0.5*2*tc*(st/p.tau)**2*x
+    U = 2*ct(f/g2, x, initial=0)                                      # psi = exp(U)
+    if up: I = np.logaddexp.accumulate(np.log(2/g2*np.gradient(x))+U); y = np.exp(I-U); s = x >= T0
+    else: I = np.logaddexp.accumulate((np.log(2/g2*np.gradient(x))+U)[::-1])[::-1]; y = np.exp(I-U); s = x <= T0
+    return float(np.trapezoid(y[s], x[s]))
+\end{Verbatim}
+
+\subsection{線形領域の分散と相関時間}
+
+\begin{equation}\mathrm{Var}(T)=\frac{g^2(T^*)}{2|\lambda|},\qquad C(t)\propto e^{-|\lambda|t}\end{equation}
+
+分岐に近づくと揺らぎが大きく、ゆっくりになる。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$C(t)$ & 自己相関関数 & keV$^{2}$\\
+
+$\lambda$ & 成長率(固有値) & s$^{-1}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+固定点の周りで $\dot\delta=-|\lambda|\delta+g\eta(t)$ と線形化する。$\eta$ は白色雑音である。\par
+
+分散の時間発展は $\frac{\mathrm d}{\mathrm dt}\langle\delta^2\rangle=-2|\lambda|\langle\delta^2\rangle+g^2$ で、定常値が第1式になる。\par
+
+$|\lambda|\to0$ で分散も相関時間も発散する。\par
+
+\paragraph{仮定} 小さい揺らぎ、$\tau_c\ll1/|\lambda|$。
+
+\paragraph{使えない場合} 折れ点のごく近くでは線形近似が破れ、発散は有限の値で止まる。
+
+\paragraph{確認したこと} 数値と理論の差は分散で数\%以内。
+
+\paragraph{文献} \cite{Scheffer2009}
+
+\paragraph{実装} \texttt{experiments/ext.py: exp12}
+
+\section{空間とサイズ}
+
+最後に空間の広がりを入れる。装置を大きくすると何が起こるかを調べ、分岐と相転移を区別する。
+
+\subsection{径方向熱輸送}
+
+\begin{equation}\frac{\partial w}{\partial t}=\frac1r\frac{\partial}{\partial r}\Bigl(r\chi\frac{\partial w}{\partial r}\Bigr)+p_{\rm aux}+p_\alpha-p_{\rm br}-\frac{w}{\tau_{\rm loc}}\end{equation}
+
+モデル5。中心の熱が拡散で外へ逃げる円柱プラズマ。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$r$ & 小半径 & m\\
+
+$\chi$ & 熱拡散率 & m$^{2}$ s$^{-1}$\\
+
+$\tau_{\rm loc}$ & 局所損失の時定数(仮想的) & s\\
+
+$p_{\rm aux}$ & 外部加熱密度 & W m$^{-3}$\\
+
+$p_\alpha$ & α加熱密度 & W m$^{-3}$\\
+
+$p_{\rm br}$ & 制動放射損失密度 & W m$^{-3}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+局所のエネルギー保存に、Fourier則 $\mathbf q=-\chi\nabla w$ を入れる。\par
+
+円柱対称で書き下す。磁力線に沿った輸送は非常に速いので、磁気面上の温度は一様とし、$r$ だけを残す。\par
+
+体積平均すると、$\tau_E\simeq a^2/(5.78\chi)$ が出る。5.78はBessel関数 $J_0$ の最初の零点2.405の2乗である。\par
+
+\paragraph{仮定} 密度一様、$\chi$一定、軸で勾配ゼロ、端で温度固定。
+
+\paragraph{使えない場合} MHD平衡、臨界勾配、ペデスタルは含まない。トカマク全体のシミュレーションではない。
+
+\paragraph{確認したこと} 拡散の固有値がBessel零点の理論値と10$^{-4}$で一致。格子収束は2次。
+
+\paragraph{文献} \cite{Freidberg2015}
+
+\paragraph{実装} \texttt{src/models/spatial.py: Radial}
+
+\begin{Verbatim}
+class Radial:
+    def __init__(s, p):
+        s.p = p; N = p.N; s.h = p.a/N; s.rf = np.linspace(0, p.a, N+1); s.r = 0.5*(s.rf[1:]+s.rf[:-1])
+        A = s.rf**p.geom; s.V = (s.rf[1:]**(p.geom+1)-s.rf[:-1]**(p.geom+1))/(p.geom+1)
+        s.g = p.chi*A[1:-1]/s.h; s.ge = p.chi*A[-1]/(s.h/2) if p.edge == 'dirichlet' else 0.0
+        sh = np.exp(-(s.r/p.aux_width)**2); s.paux = p.base.paux*sh/(np.sum(sh*s.V)/np.sum(s.V))
+        d = np.zeros(N); d[:-1] -= s.g; d[1:] -= s.g; d[-1] -= s.ge; s.dia = d/s.V-1/p.tau_loc
+    def src(s, T): return (s.paux+z.p_alpha(T, s.p.base)-z.p_brem(T, s.p.base))/s.p.base.cw
+    def dsrc(s, T): return (z.p_alpha(T, s.p.base)*dsigmav(T)/_sv(T)-0.5*z.p_brem(T, s.p.base)/T)/s.p.base.cw
+    def f(s, t, T):
+        T = np.maximum(T, 0.02); q = s.g*(T[1:]-T[:-1]); o = np.zeros_like(T); o[:-1] += q; o[1:] -= q; o[-1] += s.ge*(s.p.T_edge-T[-1])
+        return o/s.V-T/s.p.tau_loc+s.src(T)
+    def bands(s, T):
+        ab = np.zeros((3, s.p.N)); ab[0, 1:] = s.g/s.V[:-1]; ab[1] = s.dia+s.dsrc(np.maximum(T, 0.05)); ab[2, :-1] = s.g/s.V[1:]; return ab
+    def evolve(s, T0, t, **k):
+        k = {'method': 'BDF', 'rtol': 1e-7, 'atol': 1e-9, **k}
+        if k['method'] in ('BDF', 'LSODA'): k.setdefault('lband', 1); k.setdefault('uband', 1)
+        if k['method'] == 'BDF':
+            from scipy.sparse import diags; k.pop('lband'); k.pop('uband')
+            k['jac'] = lambda _, T: diags([(b := s.bands(T))[2, :-1], b[1], b[0, 1:]], [-1, 0, 1], format='csc')
+        return solve_ivp(s.f, (0, t[-1]), np.broadcast_to(T0, s.p.N).astype(float), t_eval=t, **k)
+    def steady(s, T0, it=60):
+        T = np.broadcast_to(T0, s.p.N).astype(float).copy()
+        for _ in range(it):
+            d = solve_banded((1, 1), s.bands(T), -s.f(0, T)); a = min(1, 0.3/np.max(np.abs(d/T))) ; T = T+a*d
+            if np.max(np.abs(d/T)) < 1e-11: return T
+        return None
+    def relax(s, T0, t=60.):
+        """Steady state reached dynamically from T0 (stable branch), polished by Newton."""
+        return s.steady(s.evolve(T0, np.array([0., t])).y[:, -1])
+    def modes(s, T, k=4):
+        """Leading eigenvalues/vectors of the linearised operator (symmetrised by cell volumes)."""
+        o = s.g/np.sqrt(s.V[:-1]*s.V[1:]); w, v = eigh_tridiagonal(s.dia+s.dsrc(T), o); return w[::-1][:k], (v/np.sqrt(s.V)[:, None])[:, ::-1][:, :k]
+    def avg(s, x): return np.sum(x*s.V)/np.sum(s.V)
+    def tauE(s, T): return s.avg(T)/(s.ge*(T[-1]-s.p.T_edge)/np.sum(s.V)+s.avg(T)/s.p.tau_loc)
+    def balance(s, T):
+        """Volume-averaged (dT/dt, source, edge loss, local loss): residual is a discrete conservation check."""
+        return s.avg(s.f(0, T)), s.avg(s.src(T)), s.ge*(T[-1]-s.p.T_edge)/np.sum(s.V), s.avg(T)/s.p.tau_loc
+\end{Verbatim}
+
+\subsection{相似則(サイズ極限がない理由)}
+
+\begin{equation}\mathcal N=\frac{na^2}{\chi},\quad \mathcal P=\frac{p_{\rm aux}a^2}{n\chi}\quad\Rightarrow\quad T=\Theta\Bigl(\frac ra,\frac{\chi t}{a^2};\mathcal N,\mathcal P\Bigr)\end{equation}
+
+輸送だけで冷えるプラズマでは、装置の大きさは時間の単位を変えるだけで、転移を鋭くしない。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$\mathcal N$ & Lawsonパラメータに相当する組 & m$^{-3}$ s\\
+
+$\mathcal P$ & 規格化した外部加熱 & J(keV換算可)\\
+
+$p_{\rm aux}$ & 外部加熱密度 & W m$^{-3}$\\
+
+$\chi$ & 熱拡散率 & m$^{2}$ s$^{-1}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+$\rho=r/a$、$s=\chi t/a^2$、$w=c_wT$、$c_w\propto n$ を代入し、全体を $n\chi/a^2$ で割る。\par
+
+$p_\alpha$ と $p_{\rm br}$ はともに $n^2$ に比例するので、係数は $n^2\cdot a^2/(n\chi)=na^2/\chi=\mathcal N$ となる。\par
+
+残る組は $\mathcal N$ と $\mathcal P$ だけである。大きさ $a$ は単独では現れない。\par
+
+相転移の有限サイズスケーリングでは、サイズと相関長の比 $a/\xi$ を大きくできることが前提になる。ここでは $\tau_E\propto a^2/\chi$ なので、相関長 $\sqrt{\chi\tau_E}$ がいつも $a$ に比例し、比を変えられない。\par
+
+\paragraph{仮定} 局所損失なし、端の温度が固定。$\chi$は一定、または大きさによらない関数 $g(T,a\nabla T/T)$ に定数をかけた形。
+
+\paragraph{使えない場合} 数値計算で確かめたのは $\chi$ が一定の場合だけである。局所損失が支配的になると成り立たない。
+
+\paragraph{確認したこと} $a=1$, 4, 16 mの燃焼曲線が全桁で一致。$|\lambda_1|\tau_E=4.72$で一定。
+
+\paragraph{文献} \cite{Binder1987}
+
+\paragraph{実装} \texttt{experiments/ext.py: exp15}
+
+\subsection{燃焼フロントと臨界半径}
+
+\begin{equation}v=0\iff\int_{T_1}^{T_3}g(T)\,\mathrm dT=0,\qquad R_c\simeq\frac{\chi}{v_\infty}\end{equation}
+
+広い系で高温領域が広がるか縮むかを決める条件。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$v$ & 平面フロントの速度 & m s$^{-1}$\\
+
+$g(T)$ & 局所の温度変化率 & keV s$^{-1}$\\
+
+$R_c$ & 円柱状の高温領域が広がる最小半径 & m\\
+
+$\chi$ & 熱拡散率 & m$^{2}$ s$^{-1}$\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+移動座標 $z=x-vt$ で $\chi T^{\prime\prime}+vT^\prime+g(T)=0$ となる。\par
+
+$T^\prime$ をかけて全空間で積分する。\par
+
+\[v\int T^{\prime2}\,\mathrm dz=\int_{T_1}^{T_3}g\,\mathrm dT\]
+
+速度の符号は等面積則で決まる。長さと時間の規格化から $v\propto\sqrt\chi$ である。\par
+
+円柱では曲率項 $\chi/R$ がフロントを引き戻し、$\dot R=v_\infty-\chi/R$ となる。釣り合いから $R_c$ が決まる。\par
+
+\paragraph{仮定} 系がフロントの幅より十分大きい。局所損失がある。
+
+\paragraph{使えない場合} 通常のトカマクでは高温領域の幅が装置サイズと同程度で、フロントの概念は当てはまりにくい。
+
+\paragraph{確認したこと} 速度ゼロの加熱136.49 kW/m$^{3}$、等面積則136.54 kW/m$^{3}$。$R_c=1.79$ m、近似式1.82 m。
+
+\paragraph{文献} \cite{Schlogl1972}
+
+\paragraph{実装} \texttt{experiments/ext.py: exp14}
+
+\subsection{Binder比と有限サイズスケーリング}
+
+\begin{equation}U_4=1-\frac{\langle m^4\rangle}{3\langle m^2\rangle^2},\qquad U_4=\tilde U\bigl[(r-r_c)L^{1/\nu}\bigr]\end{equation}
+
+相転移があるなら、異なるサイズの曲線が1点で交わる。
+
+\begin{center}\small\begin{tabular}{@{}lp{0.52\linewidth}l@{}}\toprule 記号 & 意味 & 単位\\\midrule
+
+$m$ & 空間平均した秩序変数 & 無次元\\
+
+$L$ & 系の大きさ & 格子数\\
+
+$\nu$ & 相関長の臨界指数 & 無次元\\
+
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{導出}\mbox{}\par
+
+無秩序側では $m$ が多数の独立な領域の平均になり、中心極限定理でガウス分布に近づく。$\langle m^4\rangle=3\langle m^2\rangle^2$ なので $U_4\to0$ となる。\par
+
+秩序側では $m=\pm m_0$ に集中し、$U_4\to2/3$ となる。\par
+
+臨界点では相関長が無限大なので、$U_4$ は $L$ によらない。曲線の交点が転移点を与える。\par
+
+\paragraph{仮定} カスプ標準形に局所拡散と局所白色雑音を加えた格子模型。
+
+\paragraph{使えない場合} トカマクの模型ではない。磁気面で温度が一様なら実効次元は1で、有限の雑音では転移しない。
+
+\paragraph{確認したこと} 1次元では交点なし。2次元では交点あり($L\le32$のため指数は決めない)。
+
+\paragraph{文献} \cite{Binder1987,Odor2004}
+
+\paragraph{実装} \texttt{src/models/lattice.py: run(...)}
+
+\begin{Verbatim}
+def run(L, dim, r, h, D, theta, dt, nburn, nsamp, every, seeds):
+    """Returns magnetisation samples [seed, sample]."""
+    out = np.empty((len(seeds), nsamp))
+    for s in nb.prange(len(seeds)):
+        np.random.seed(seeds[s]); My = L if dim == 2 else 1; f = np.random.randn(My, L)*0.3; g = np.empty_like(f); a = np.sqrt(2*theta*dt)
+        for i in range(nburn+nsamp*every):
+            m = 0.0
+            for y in range(My):
+                u = f[y-1 if y else My-1]; d = f[y+1 if y < My-1 else 0]; c = f[y]; o = g[y]
+                for x in range(L):
+                    v = c[x]; lap = c[x-1 if x else L-1]+c[x+1 if x < L-1 else 0]-2*v
+                    if dim == 2: lap += u[x]+d[x]-2*v
+                    v = v+dt*(r*v-v*v*v+h+D*lap)+a*np.random.randn(); o[x] = v; m += v
+            f, g = g, f
+            j = i-nburn+1
+            if j > 0 and j % every == 0: out[s, j//every-1] = m/(L*My)
+    return out
+\end{Verbatim}
+
+\bibliographystyle{unsrtnat}\bibliography{references}\end{document}

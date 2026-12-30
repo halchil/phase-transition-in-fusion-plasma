@@ -1,0 +1,8 @@
+{
+ "n_cusp": {
+  "1.0": 1.0353444858890556e+20,
+  "2.0": 5.176722429445278e+19,
+  "4.0": 2.588361214722639e+19
+ },
+ "note": "bistability starts at n tau_E = (n tau_E)_cusp; curves begin there"
+}

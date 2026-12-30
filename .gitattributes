@@ -1,0 +1,4 @@
+# hashes in data_manifest.csv are taken from raw bytes
+data/** -text
+*.pdf binary
+*.npz binary

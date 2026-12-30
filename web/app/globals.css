@@ -1,0 +1,13 @@
+@import 'tailwindcss';
+@theme { --color-bg: #081225; --color-panel: #0d1b33; --color-line: #22365a; --color-ink: #eaf2ff; --color-mut: #a3b6d3; --color-acc: #5cc8f2; }
+html { color-scheme: dark; }
+body { background: var(--color-bg); color: var(--color-ink); font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', 'Meiryo', sans-serif; line-height: 1.75; }
+@layer base { a { color: var(--color-acc); text-decoration: underline; text-underline-offset: 3px; } }
+:focus-visible { outline: 2px solid var(--color-acc); outline-offset: 2px; }
+input[type='range'] { accent-color: var(--color-acc); width: 100%; }
+select, input[type='search'] { background: #0a1730; border: 1px solid #3a5380; border-radius: 6px; padding: 6px 10px; color: var(--color-ink); max-width: 100%; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.tbl th { text-align: left; color: var(--color-mut); font-weight: 500; border-bottom: 1px solid var(--color-line); padding: 6px 10px 6px 0; }
+.tbl td { border-bottom: 1px solid #172947; padding: 6px 10px 6px 0; vertical-align: top; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
