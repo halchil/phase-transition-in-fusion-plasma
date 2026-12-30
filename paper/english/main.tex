@@ -1,0 +1,307 @@
+\documentclass[11pt,a4paper]{article}
+\input{../preamble.tex}
+\newtheorem{prop}{Proposition}
+\title{A Numerical Study of Non-equilibrium Phase Transitions\\ and Nonlinear Bifurcations in Fusion Plasma Ignition}
+\author{Author names and affiliations to be supplied by the responsible researcher}
+\date{30 December 2026\\[4pt]\normalsize\textbf{Research report. Not peer reviewed.} Prepared with substantial AI assistance.}
+\begin{document}
+\maketitle
+\begin{abstract}
+We ask whether self-ignition of a magnetically confined deuterium--tritium (D--T) plasma is a non-equilibrium phase transition in the statistical sense, or a bifurcation of the energy balance. We combine zero-dimensional (0-D), two-temperature, ash-accumulation, stochastic and one-dimensional radial models with public experimental data. In 0-D, ignition is a saddle-node bifurcation inside a cusp. If the energy confinement time degrades with heating power as $\tE\propto P^{-\alpha}$, the fold lies where $\dd\ln\sv/\dd\ln T=1/(1-\alpha)$, and the gain $Q_c$ at the cusp, below which hysteresis against auxiliary power disappears, depends only on $\alpha$ when radiation is counted inside $\tE$. For $\alpha=0$ we find $Q_c=\NQcA$ (with explicit bremsstrahlung), and for $\alpha=0.69$, $Q_c=\NQcB$. A re-analysis of \NhdbN\ H-mode records from \NhdbDev\ devices gives $\alpha=\NalphaH$ (95\,\% interval \NalphaLo--\NalphaHi), so $Q_c$ is uncertain by a factor of about three and depends strongly on how core radiation is treated. Relaxation times and fluctuations diverge at the folds with mean-field exponents. These are properties of one collective mode: when losses are diffusive, an exact similarity keeps the ratio of system size to correlation length fixed, so there is no thermodynamic limit and no finite-size sharpening. We conclude that the ignition models studied here show deterministic bifurcations for $Q>Q_c$ and a smooth crossover below it; we find no support for a statistical phase transition. No experiment in the data set has reached the bistable region, so the central predictions are untested extrapolations. We propose a sub-ignition test: a measurable increase of $\tau_{\rm relax}/\tE$ with $Q$, for example to about \NenhTenb\ times its low-$Q$ value at $Q=10$, $T=10$\,keV and $\alpha=0.69$.
+\end{abstract}
+\noindent\textbf{Keywords:} ignition; burning plasma; thermal stability; cusp bifurcation; critical slowing down; non-equilibrium phase transition; confinement scaling
+\tableofcontents
+
+\section{Introduction}
+Lawson's criterion \cite{Lawson1957} states how good confinement must be for fusion power to balance losses. It is a condition for the \emph{existence} of a steady state. It does not say whether that state is stable, whether several states coexist, or how the plasma behaves close to the threshold. Burning plasmas are open, driven, nonlinear systems with positive feedback, and it is natural to describe ignition in the language of phase transitions. That language carries specific claims: collective behaviour of many weakly dependent parts, a singular limit as the system grows, and scaling laws. A differential equation with two stable solutions has none of these by itself.
+
+This paper separates the two descriptions. Table~\ref{tab:rq} lists the research questions and short answers. We define six categories in advance: (A) smooth crossover, (B) deterministic bifurcation, (C) noise-induced transition, (D) stochastic switching between coexisting states, (E) statistical non-equilibrium phase transition, and (F) pseudo-critical behaviour of a finite system. We require for (E) a diverging correlation length in units of the system size's own microscopic length, finite-size sharpening, and scaling collapse.
+
+\begin{table}[htbp]\centering\caption{Research questions and answers supported by this work.}\label{tab:rq}\small
+\begin{tabular}{@{}p{0.4\linewidth}p{0.55\linewidth}@{}}\toprule
+Question & Answer \\\midrule
+RQ1 Can ignition be written as a non-equilibrium phase transition? & As a bifurcation, yes. As a statistical transition, not supported (Sec.~\ref{sec:crit}).\\
+RQ2 Is there a suitable order parameter? & Temperature relative to the cusp value; $\pa/(\paux+\pa)$ for experiments. $\pa/p_{\rm loss}$ is not independent (Sec.~\ref{sec:op}).\\
+RQ3 Continuous or discontinuous? & Discontinuous above the cusp, smooth below it (Sec.~\ref{sec:bif}).\\
+RQ4 When do bistability and hysteresis occur? & $n\tE$ above the cusp value and $\paux$ between two folds (Fig.~\ref{fig:phase}).\\
+RQ5 Critical slowing down and growing fluctuations? & Yes in the models, with mean-field exponents; unmeasured in experiments.\\
+RQ6 Relation to the L--H transition? & Independent mechanisms that couple through heating power (exploratory, Sec.~\ref{sec:lh}).\\
+RQ7 Lawson criterion versus stability? & The minimum of the ignition contour is the saddle-node point (Prop.~\ref{prop:fold}).\\
+RQ8 Consistent with data? & Non-fusion energy balance: yes, on held-out MAST shots. Ignition itself: untestable today.\\
+RQ9 Bifurcation versus phase transition? & By the spectral gap in units of $1/\tE$ and by size scaling (Prop.~\ref{prop:sim}).\\
+RQ10 Testable predictions? & Section~\ref{sec:pred}.\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Related Work}
+We surveyed 60 publications. For 35 of them we could verify only the bibliographic record, for 21 the abstract, and for four parts of the full text; the status of each is listed in the project repository. The review was made on 30 December 2026.
+
+\textbf{Lawson analysis.} Wurzel and Hsu \cite{Wurzel2022,Wurzel2025} rederived the criterion and compiled achieved parameters. We use their minima as benchmarks and their tables as data. Guazzotto and Betti \cite{Guazzotto2017} report that a multi-fluid model requires a larger Lawson product than a single-fluid one.
+
+\textbf{Thermal stability.} That ignited equilibria can be thermally unstable is long known \cite{Fuchs1980,Mitarai1988}. Vold, Mau and Conn \cite{Vold1986} state that losses must rise with temperature faster than heating for stability, and that operating points just above the ignition curve are generally unstable. The unstable ignition point and the stable hot point are therefore not new results. Probabilistic assessments of ignition under parameter uncertainty also exist \cite{Stotler1991}.
+
+\textbf{Confinement transitions.} The L--H transition \cite{Wagner1982} has been modelled as a bifurcation \cite{Itoh1988,Shaing1989,Hinton1991}, as predator--prey dynamics \cite{Diamond1994,Kim2003,Schmitz2012}, and with hysteresis \cite{Chatthong2016,Kim2011,Grander2024}; see the reviews \cite{Connor2000,Wagner2007}. Stochastic predator--prey models have recently been extracted from simulations \cite{Huang2026}. A paper with a title close to our topic \cite{Li2014} treats edge density and radial electric field, not the reactivity-driven bifurcation.
+
+\textbf{Statistical physics.} Criteria for non-equilibrium transitions are reviewed in \cite{Hinrichsen2000,Odor2004,Hohenberg1977,Binder1987}. Our spatial model is of the bistable reaction--diffusion type introduced by Schl\"ogl \cite{Schlogl1972}. Experiments on shear flow show what convincing evidence for a universality class looks like \cite{Lemoult2016}. Noise-induced transitions need spatial coupling and system-size scaling \cite{VandenBroeck1994}. Ignition in hydrogen combustion has been discussed as coexistence in trajectory space \cite{Newcomb2017}.
+
+\textbf{Gap.} In our searches we did not find the gain at the cusp given as a function of the confinement exponent, nor a system-size argument that separates ignition from a statistical transition. The derivations are elementary and may be known; we make no priority claim.
+
+\section{Theoretical Framework}
+\subsection{Reaction and heating}
+For D + T $\to$ $^4$He (3.5\,MeV) + n (14.1\,MeV) the volumetric rate is $n_Dn_T\sv$. The alpha heating density is $\pa=f_{\rm dep}n_Dn_T\sv E_\alpha$. We use the Bosch--Hale parameterisation \cite{Bosch1992}, valid for $0.2\le T_i\le100$\,keV. Our implementation reproduces four published table values to better than 0.1\,\%. As an independent check we integrated the Bosch--Hale cross-section over a Maxwellian; the two agree within \NreacInt\,\% (Fig.~\ref{fig:react}). The common approximation $1.1\times10^{-24}T^2$\,m$^3$/s errs by up to \NquadErr\,\% between 10 and 20\,keV and by \NquadFive\,\% at 5\,keV, so it is not used. A central quantity is the logarithmic slope
+\begin{equation} S(T)=\frac{\dd\ln\sv}{\dd\ln T}.\end{equation}
+\fig{fig01_reactivity}{D--T reactivity. (a) Bosch--Hale fit, direct integration of the cross-section, and the quadratic approximation. (b) Logarithmic slope $S(T)$; the marked temperatures are where $S=1$, 2 and 3.23.}{fig:react}
+
+\subsection{Energy balance and radiation accounting}
+With $w=\tfrac32(n_e+\sum_jn_j)T\equiv c_wT$, the uniform balance is
+\begin{equation}\frac{\dd w}{\dd t}=\paux+\pa-\frac{w}{\tE}-p_{\rm br},\qquad p_{\rm br}=C_Bn_e^2Z_{\rm eff}T_e^{1/2},\label{eq:bal}\end{equation}
+where $C_B=5.34\times10^{-37}$\,W\,m$^3$\,keV$^{-1/2}$ \cite{Wurzel2022}. Radiation can be double counted, so we use two explicit conventions:
+\begin{description}
+\item[Convention A] $\tE$ describes transport only and is constant; bremsstrahlung is subtracted separately.
+\item[Convention B] $\tE=\tau_0(P/P_0)^{-\alpha}$ is defined with the total heating power $P=\paux+\pa$, as in multi-machine scalings \cite{ITERPB1999}. Radiation is already inside $\tE$ and $p_{\rm br}$ is dropped from Eq.~(\ref{eq:bal}).
+\end{description}
+Mixed cases are also computed. Synchrotron \cite{Albajar2001} and line radiation are omitted; this is a limitation at high $T$ and for heavy impurities.
+
+\subsection{Gain, breakeven and ignition}
+$Q=p_{\rm fus}/\paux$; $Q=1$ is scientific breakeven, and ignition means $\paux=0$, i.e.\ $Q\to\infty$. Net electricity needs further conversion efficiencies and is not discussed. With $\fa=\pa/(\paux+\pa)$ and $E_{\rm fus}/E_\alpha\simeq5$,
+\begin{equation}Q=\frac{5}{f_{\rm dep}}\frac{\fa}{1-\fa}.\label{eq:Q}\end{equation}
+
+\subsection{Dimensionless groups}
+Dividing Eq.~(\ref{eq:bal}) by $w/\tE$ gives the control groups $\pa\tE/w$ and $\paux\tE/w$. Further groups are the radiated fraction $p_{\rm br}\tE/w$, the electron--ion equilibration ratio $\nu_{\rm eq}\tE$, the alpha slowing-down ratio $\tau_{\rm sd}/\tE$, the ash retention $\rho=\tau_{\rm He}^*/\tE$, and the burn-up ratio $n\sv\tE/2$. Only the first two enter Model~1 under convention B.
+
+\subsection{Order-parameter candidates}\label{sec:op}
+Table~\ref{tab:op} compares six candidates. In steady state without external power, energy conservation forces $\pa/p_{\rm loss}=1$ on \emph{every} non-trivial branch, stable or unstable. It therefore cannot label the phases.
+\begin{table}[htbp]\centering\caption{Candidate order parameters.}\label{tab:op}\small
+\begin{tabular}{@{}p{0.25\linewidth}p{0.42\linewidth}p{0.25\linewidth}@{}}\toprule
+Candidate & Behaviour & Assessment \\\midrule
+$\pa/p_{\rm loss}$ & equals 1 by conservation when $\paux=0$; $1-\paux/p_{\rm loss}$ otherwise & rejected\\
+$\pa/(\pa+\paux)$ & bounded in $[0,1]$; saturates at ignition; measurable & best for experiment\\
+$(T-T_c)/T_c$ & signed; mean-field scaling at the cusp; needs $T_c$ from theory & best for theory\\
+normalised $p_{\rm fus}$ & monotonic in $T$ below 67\,keV; directly measurable & usable\\
+hot volume fraction & meaningful only if the plasma is much larger than a front width & not in diffusive case\\
+occupation probability of the burning state & defined only with noise and for observation times above the escape time & diagnostic only\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Governing Equations}
+\textbf{Model 1} is Eq.~(\ref{eq:bal}). Unless stated, $n_e=10^{20}$\,m$^{-3}$, equal D and T, and no impurities.
+
+\textbf{Model 2} evolves $T_e$ and $T_i$:
+\begin{align}\tfrac32n_e\dot T_e&=\eta_e\paux+(1-f_i)\pa-\frac{3n_eT_e}{2\tE}-p_{ei}-p_{\rm br},\\ \tfrac32n_i\dot T_i&=(1-\eta_e)\paux+f_i\pa-\frac{3n_iT_i}{2\tE}+p_{ei},\end{align}
+with $p_{ei}=\tfrac32n_e\nu_{\rm eq}(T_e-T_i)$ and the classical ion-heating fraction $f_i(T_e)$ \cite{Stix1972}, \NfiTen\ at 10\,keV and \NfiTwenty\ at 20\,keV. We take $\eta_e=0.5$ and equal confinement times; both are assumptions.
+
+\textbf{Model 3} adds $n_D$, $n_T$, $n_{\rm He}$ and the fast-alpha energy $W_f$:
+\begin{align}\dot n_{D}&=\tfrac12\mathcal S-\frac{n_D}{\rho_p\tE}-n_Dn_T\sv,\qquad \dot n_{\rm He}=n_Dn_T\sv-\frac{n_{\rm He}}{\rho\tE},\\ \dot W_f&=f_{\rm dep}n_Dn_T\sv E_\alpha-W_f/\tau_{\rm sd},\qquad \pa=W_f/\tau_{\rm sd},\end{align}
+and similarly for $n_T$. Quasi-neutrality fixes $n_e=n_D+n_T+2n_{\rm He}+Zn_Z$. Fuelling $\mathcal S$ is either constant or a density feedback.
+
+\textbf{Model 4} adds relative fluctuations $\zeta(t)$ of the loss rate, $1/\tE\to(1+\zeta)/\tE$, with standard deviation $\sigma$ and correlation time $\tau_c$ (Ornstein--Uhlenbeck). For short $\tau_c$ the limit is the Stratonovich equation
+\begin{equation}\dd T=F(T)\,\dd t-\sigma\sqrt{2\tau_c}\,\frac{T}{\tE}\circ\dd W.\label{eq:sde}\end{equation}
+The It\^o reading omits the drift $\sigma^2\tau_cT/\tE^2$. We compute both to show the difference; the physical noise is coloured, so Stratonovich is appropriate. There is no measured $\sigma$ for a burning plasma, and we scan it.
+
+\textbf{Model 5} is a conservative radial transport equation at uniform density,
+\begin{equation}\frac{\partial w}{\partial t}=\frac1r\frac{\partial}{\partial r}\Bigl(r\chi\frac{\partial w}{\partial r}\Bigr)+\paux(r)+\pa(T)-p_{\rm br}(T)-\frac{w}{\tau_{\rm loc}},\label{eq:rad}\end{equation}
+with zero flux on axis and $T=0.2$\,keV at $r=a$. It is a reaction--diffusion model, not a magnetohydrodynamic tokamak simulation. The optional local loss $1/\tau_{\rm loc}$ is a device for studying large systems.
+
+\textbf{Model 6} couples Model~1 to the Kim--Diamond equations for turbulence, zonal flow and pressure gradient \cite{Kim2003}. The coupling (drive proportional to heating power; $\tE$ doubled in H-mode) is our assumption. Model~6 is exploratory.
+
+\section{Mathematical Analysis}\label{sec:math}
+Under convention B, steady states satisfy $P=w/\tE(P)$, which gives a loss curve $L(T)\propto T^{1/(1-\alpha)}$ and
+\begin{equation}\paux=L(T)-\pa(T).\label{eq:curve}\end{equation}
+Every fixed point lies on this explicit curve, so its extrema are the folds.
+\begin{prop}[Growth rate]\label{prop:growth}Under convention B a perturbation of $T$ about a fixed point grows at rate
+\begin{equation}\lambda\,\tE=(1-\alpha)\,\fa\,S(T)-1.\label{eq:lam}\end{equation}\end{prop}
+\begin{proof}Write $c_w\dot T=P-c_wT\,(P/P_0)^\alpha/\tau_0$. Differentiating and using $P=c_wT/\tE$ at the fixed point gives $c_w\lambda=(1-\alpha)P'-P/T$. Since $P'=\pa'=S\pa/T$, division by $P/T=c_w/\tE$ yields the result.\end{proof}
+\paragraph{Which power defines $\tE$.} Proposition~\ref{prop:growth} evaluates $\tE$ at the heating power $P$. Confinement databases use the loss power $P_L=P-\dot W$, which is the same only in steady state. If $\tE\propto P_L^{-\alpha}$, the energy balance becomes $\dot w=P-L(T)$. Steady states, folds and cusp do not change, but
+\begin{equation}\lambda\,\tE=\fa\,S(T)-\frac{1}{1-\alpha},\label{eq:lamloss}\end{equation}
+so every relaxation time is shorter by the factor $1-\alpha$. At $Q\to0$ the plasma then relaxes in $(1-\alpha)\tE$, the incremental confinement time. The lengthening relative to the low-$Q$ limit is the same for both choices:
+\begin{equation}\frac{(\tau_{\rm relax}/\tE)_{Q}}{(\tau_{\rm relax}/\tE)_{Q\to0}}=\frac{1}{1-(1-\alpha)\fa S(T)}.\label{eq:enh}\end{equation}
+Perturbed solutions of the nonlinear equations reproduce both rates within \NclosErr\,\%. We therefore state our prediction for this ratio. For $\alpha=0$, as used in the runs for escape times, ash oscillations and size, the two closures coincide.
+\begin{prop}[Lawson minimum is the fold]\label{prop:fold}At $\paux=0$ the smallest $\tau_0$ that permits ignition occurs at the temperature where $S(T)=1/(1-\alpha)$, and there $\lambda=0$. Equivalently, it is the minimum of $n\tE T^{s}$ along the ignition contour, with $s=\alpha/(1-\alpha)$.\end{prop}
+\begin{proof}Ignition requires $\tau_0\propto T\,\pa^{-(1-\alpha)}$. Its logarithmic derivative is $1-(1-\alpha)S$, which vanishes where Eq.~(\ref{eq:lam}) does for $\fa=1$. On the contour $n\tE\propto T/\sv$, and $T^{1+s}/\sv$ is stationary at $S=1+s=1/(1-\alpha)$.\end{proof}
+Hence the minimum of the Lawson parameter $n\tE$ ($s=0$) is the fold for constant $\tE$, and the minimum of the triple product ($s=1$) is the fold for $\alpha=1/2$. Without bremsstrahlung these lie at \NTslopeOne\ and \NTslopeTwo\,keV; for $\alpha=0.69$ the fold moves to \NTslopeB\,keV. The triple-product minimum has no dynamical meaning when $\tE$ is constant.
+\begin{prop}[Cusp]\label{prop:cusp}The two folds merge where, in addition, $S+\dd\ln S/\dd\ln T=1/(1-\alpha)$. At that point $\fa=1/[(1-\alpha)S(T_c)]$, so $T_c$ and, through Eq.~(\ref{eq:Q}) at $f_{\rm dep}=1$, $Q_c$ are functions of $\alpha$ alone.\end{prop}
+\begin{proof}Set $\paux'=\paux''=0$ in Eq.~(\ref{eq:curve}). The first condition gives $L/(1-\alpha)=S\pa$. Differentiating both sides logarithmically gives the second. Density, $\tau_0$, dilution and $P_0$ only multiply $L$ or $\pa$ and drop out.\end{proof}
+Near the cusp, with $x=(T-T_c)/T_c$, Eq.~(\ref{eq:bal}) reduces to $\dot x\propto h+rx-x^3$ after a shift of $x$. This is a \emph{derived} local normal form. A global even polynomial potential $a\phi^2+b\phi^4+c\phi^6$ is not justified, because the energy balance has no $\phi\to-\phi$ symmetry. The potential $V=-\int F\,\dd T$ always exists in one dimension, but it is not a free energy; it has units keV$^2$/s, and in several dimensions it generally does not exist. A one-dimensional autonomous equation cannot have a Hopf bifurcation, and no pitchfork or transcritical point appears generically, because no symmetry or persistent trivial branch exists.
+\begin{prop}[Similarity]\label{prop:sim}Let $\tau_{\rm loc}=\infty$, $T(a)$ fixed and $\chi=\chi_0\,g(T,\,a\nabla T/T)$, where $\chi_0$ may depend on size, field and density but $g$ does not. Equation~(\ref{eq:rad}) in the variables $r/a$, $\chi_0t/a^2$ depends on size only through $\mathcal N=na^2/\chi_0$ and $\paux a^2/(n\chi_0)$.\end{prop}
+\begin{proof}Both $\pa$ and $p_{\rm br}$ scale as $n^2$, and $w\propto n$. The transport term is $n\chi_0/a^2$ times an expression in $r/a$ and $T$ only. Dividing by $n\chi_0/a^2$ leaves the stated groups.\end{proof}
+The case $g=1$ is constant $\chi$, the only one we solved numerically; a critical normalised gradient is also covered by the proof. Because $\tE\propto a^2/\chi_0$ at a given profile, $\mathcal N$ is the Lawson parameter itself. Changing the size at fixed $\mathcal N$ changes nothing except the unit of time. There is thus no separate ratio of size to correlation length that could be taken to infinity.
+
+\section{Numerical Methods}
+Initial-value problems use RK45, DOP853, Radau, BDF and LSODA from SciPy. Fixed points are bracketed on 4000 logarithmic grid points and refined with Brent's method. Two-temperature and particle models are continued by pseudo-arclength steps, which pass folds and follow unstable branches; eigenvalues come from central-difference Jacobians. The cusp is found in two independent ways (a double root of the curve derivatives, and the minimum of the fold curve), which agree to the printed digits. Stochastic runs use Euler--Maruyama with fixed seeds, checked against the Fokker--Planck solution and the backward equation for mean exit times \cite{Hanggi1990}. The radial model is a cell-centred finite-volume scheme with implicit time stepping.
+
+Verification results are shown in Fig.~\ref{fig:conv}. All four solvers converge to the same solution. The radial scheme converges with order \NgridOrder. Integrated energy and particle balances close to relative errors of $\NeBal$ and $\NpBal$. At the smallest time step the simulated mean exit time is $\NemMC\pm\NemSE$\,s against \NemEx\,s from the backward equation. Thirty-seven automated tests cover published values, conservation laws, limiting cases and the propositions above; eleven more check the dimensions of the equations.
+\fig{fig22_convergence}{Verification. (a) Relative error of four ODE solvers. (b) Grid convergence of the radial model. (c) Mean exit time versus time step (bars: two standard errors).}{fig:conv}
+
+\section{Experimental Data}
+Table~\ref{tab:data} lists the data. All are published or public; none is synthetic. Only JET and TFTR D--T shots contain alpha heating, and all have $Q<1$. We exclude inertial-confinement data from quantitative comparison because their dynamics are not described by a steady confinement time \cite{Zylstra2022,AbuShawareb2024}. Values for ITER and SPARC are design projections and are excluded.
+\begin{table}[htbp]\centering\caption{Experimental data and what each can test.}\label{tab:data}\small
+\begin{tabular}{@{}p{0.24\linewidth}p{0.33\linewidth}p{0.36\linewidth}@{}}\toprule
+Source & Content used & Process tested \\\midrule
+HDB5 v2.3 \cite{Verdoolaege2021} & \NhdbN\ records, \NhdbDev\ devices & power degradation $\alpha$\\
+FAIR-MAST \cite{Jackson2024} & \NmastN\ shots, time series & dynamic energy balance without fusion\\
+Wurzel--Hsu tables \cite{Wurzel2025} & \NnExp\ tokamak points; seven with $Q$ & distance to the cusp; D--T gain\\
+TCV L--H database (Zenodo 14996664) & \NtcvN\ transitions, \NtcvShots\ shots & L--H threshold power\\\bottomrule
+\end{tabular}\end{table}
+MAST shots were taken at a fixed stride from the archive listing, so the sample does not depend on outcome. Of 158 listed, 105 had all signals and \NmastN\ passed fixed criteria (contiguous current flat-top of at least 80\,ms, valid density, heating above 50\,kW). Rejected shots and reasons are recorded. For HDB5 we used the database's own selection flag.
+
+\section{Simulation Results}
+\subsection{Power balance and Lawson minima}
+Model~1 reproduces the published minima \cite{Wurzel2022}: $n\tE=\NntauFold$\,s\,m$^{-3}$ at \NTfoldA\,keV (published: $1.6\times10^{20}$ at 26\,keV) and $nT\tE=\NtripleMin$\,keV\,s\,m$^{-3}$ at \NTtriple\,keV (published: $2.9\times10^{21}$ at 14\,keV). At the first minimum the computed growth rate is zero to numerical precision, as Proposition~\ref{prop:fold} requires (Fig.~\ref{fig:bal}).
+\fig{fig02_balance}{(a) Alpha heating and losses versus temperature. The loss curve touches the heating curve at the fold (black dot). (b) Ignition requirement divided by its minimum for three confinement assumptions.}{fig:bal}
+\subsection{Time evolution}
+For a bistable case the final state depends only on which side of the unstable fixed point the plasma starts (Fig.~\ref{fig:evo}). Fig.~\ref{fig:dens} shows how density changes the picture at fixed $\tE$. If heating is removed after ignition, the plasma keeps burning only if $n\tE$ exceeds the fold value. Slightly below it the plasma lingers near the vanished fixed point, and the delay scales with exponent \Nbottle\ (theory $-1/2$; Fig.~\ref{fig:off}). A plasma that burns for many confinement times after shutdown of heating is therefore not proof of ignition.
+\fig{fig03_evolution}{(a) Evolution from ten initial temperatures at $n=10^{20}$\,m$^{-3}$, $\tE=2$\,s, $\paux=0.05$\,MW/m$^3$. Lines: stable (solid) and unstable (dashed) fixed points. (b) Effective potential with stable (filled) and unstable (open) points.}{fig:evo}
+\fig{fig04_density}{(a) Sign of the net heating in the temperature--density plane. (b) Auxiliary power at which the cold branch disappears, for three confinement times; curves begin at the cusp.}{fig:dens}
+\fig{fig08_shutdown}{(a) Heating of 0.5\,MW/m$^3$ is switched off at 8\,s. (b) Decay time just below the ignition fold.}{fig:off}
+\subsection{Impurities, ash and fuelling}
+Four per cent beryllium multiplies the $n\tE$ needed for ignition by \NBeFour\ (Fig.~\ref{fig:imp}). With convention B, $Q_c$ does not change with impurity content, as Proposition~\ref{prop:cusp} states; with explicit bremsstrahlung it falls slightly, to \NQcABe\ at 10\,\% beryllium.
+
+In Model~3 steady ignition was not found above $\tau^*_{\rm He}/\tE=\NrhoMax$ within the scanned range $\tE\le60$\,s (Fig.~\ref{fig:ash}). A 20\,\% cut in fuelling extinguishes the reference burn.
+\fig{fig18_impurity}{(a) Ignition requirement versus impurity and helium fraction. (b) Gain at the cusp versus beryllium fraction.}{fig:imp}
+\fig{fig19_ash}{(a) Response of an ignited plasma to a step in fuelling at $t=0$. (b) Smallest $\tE$ with a steady ignited solution versus ash retention (logarithmic scan in $\tE$ with 60 points).}{fig:ash}
+
+\section{Bifurcation Analysis}\label{sec:bif}
+\subsection{Cusp and phase diagram}
+Under convention A the cusp lies at $T_c=\NTcA$\,keV, $n\tE=\NntauCusp$\,s\,m$^{-3}$ (\NratioA\ of the ignition value) and $Q_c=\NQcA$. For $\alpha=0.69$ under convention B it lies at $T_c=\NTcB$\,keV and \NratioB\ of the ignition value, with $Q_c=\NQcB$ (Fig.~\ref{fig:phase}). Power degradation thus shrinks the bistable region and moves it closer to ignition. In the shaded region two stable states coexist; left of the cusp the response to heating is single-valued.
+\fig{fig05_phase_diagram}{Phase diagram at fixed density. Shaded: two stable states. $\tau_{\rm ref,ign}$ is the ignition fold (dotted). (a) Convention A. (b) Convention B, $\alpha=0.69$. Axis ranges differ.}{fig:phase}
+\fig{fig06_aux}{(a) Steady states versus auxiliary power, convention A. (b) $Q$ on the marginal-stability line $(1-\alpha)\fa S=1$; states above each line are unstable. Below the cusp temperature the marginal $Q$ is lower than $Q_c$.}{fig:aux}
+$Q_c$ is not a universal stability limit. A cold plasma with very good confinement can lose stability at $Q<Q_c$ (Fig.~\ref{fig:aux}b). $Q_c$ is the gain at the end point of the bistable region.
+
+Fig.~\ref{fig:univ} shows $Q_c(\alpha)$. If bremsstrahlung is kept separate from $\tE$, $Q_c$ never exceeds \NQcSepMax\ (at $\alpha\approx\NQcSepMaxAlpha$). If it is inside $\tE$, $Q_c$ rises steeply. Propagating the HDB5 uncertainty gives 95\,\% intervals of \NQcCISeplo--\NQcCISephi\ and \NQcCIInlo--\NQcCIInhi\ for the two cases. The treatment of radiation matters more than the statistical uncertainty of $\alpha$. In a Sobol analysis over $\alpha\in[0.5,0.75]$, helium 0--8\,\%, beryllium 0--3\,\%, $f_{\rm dep}\in[0.85,1]$ and fuel mix 40--60\,\%, $\alpha$ has the largest total index for $\ln Q_c$ (\NSTQcalpha), while helium (\NSTTauHe) and $\alpha$ (\NSTTaualpha) contribute similarly to the ignition requirement.
+\fig{fig21_universal}{(a) Gain at the cusp versus power degradation. (b) Temperatures of the cusp and of the ignition fold (colours as in a). (c) Total Sobol indices with 95\,\% confidence bars.}{fig:univ}
+\subsection{Hysteresis: static or dynamic?}
+A finite sweep always produces a loop, even in a monostable system. We therefore varied the sweep time over three decades (Fig.~\ref{fig:hyst}). Below the cusp the loop area vanishes in proportion to the rate (exponent \NhystExpMono). Above it the area tends to the static value of \NhystStatic\,keV computed from the fixed points, and the excess scales with exponent \NhystExpBi, consistent with the 2/3 expected for passage through a fold. The rate exponent is a practical way to distinguish the two.
+\fig{fig07_hysteresis}{Triangular power sweeps. (a) $\tE=0.85\,\tau_{\rm cusp}$. (b) $\tE=1.15\,\tau_{\rm cusp}$. Solid: rising power; dashed: falling. (c) Loop area versus rate; dotted: static area.}{fig:hyst}
+\subsection{Higher-dimensional models}
+In Model~2 at $\tE=1.25$\,s the bistable window is \NMtwoFoldLo--\NMtwoFoldHi\,kW/m$^3$, compared with \NMoneFoldLo--\NMoneFoldHi\,kW/m$^3$ in Model~1 (Fig.~\ref{fig:bif}). Separate temperatures nearly close the window at this $\tE$, because alphas heat electrons first while ions fuse. A larger $n\tE$ is then needed for the same behaviour, in line with \cite{Guazzotto2017}. Along the branch one eigenvalue is slow and one fast (Fig.~\ref{fig:eig}a), which explains why a single variable captures the dynamics. Fig.~\ref{fig:pp} shows the phase plane.
+
+Model~3 has an additional instability. At $\tE=3.5$\,s and $\paux=0$, a complex pair crosses the imaginary axis at $\tau^*_{\rm He}/\tE\approx\NhopfRhoInt$ with a period of about \NhopfPeriod\,s: a Hopf bifurcation caused by the lag between burning and ash. The steady burn itself disappears just beyond \NlastRho. Past the Hopf point a 3\,\% temperature perturbation grew and then quenched the burn; we found no stable limit cycle at the tested point.
+\fig{fig09_bifurcation}{Bifurcation diagrams from continuation. (a) Model~1. (b) Model~2. (c) Model~3 with fixed fuelling. Dotted: unstable.}{fig:bif}
+\fig{fig10_eigen}{Linear stability. (a) Eigenvalues of Model~2 along the branch. (b) Leading non-zero eigenvalue of the ignited state in Model~3 versus ash retention. (c) Response to a 3\,\% temperature perturbation past the Hopf point.}{fig:eig}
+\fig{fig23_phase_plane}{Model~2, $\tE=1.6$\,s, $\paux=0.12$\,MW/m$^3$. (a) Nullclines, trajectories (grey), stable (filled) and unstable (open) fixed points. (b) Fraction of alpha energy given to ions.}{fig:pp}
+\subsection{Coupling to the L--H transition (exploratory)}\label{sec:lh}
+In the Kim--Diamond model with a slow drive, H-mode is entered at $q=\NqLH$ and lost at $q=\NqHL$ (analytic H-mode limit \NqHLth; the difference is a sweep delay). The turbulent state is oscillatory-unstable above $q=\NqHopf$, so the transition occurs before that state ceases to exist at \NqLHth.
+
+Coupled to burning, three cases differ (Fig.~\ref{fig:lh}). Without H-mode the burn follows the cusp loop. If the L--H model sees only auxiliary power, the plasma ignites in H-mode but is lost when $\paux$ falls to \NindepQuench\,MW/m$^3$. If alpha heating also drives H-mode, the burn survives with no auxiliary power. The two transitions are thus independent mechanisms, but alpha heating can sustain the confinement state that sustains the alphas. The coefficients are not fitted to any device.
+\fig{fig17_lh}{Exploratory coupling. (a) Turbulence level of the Kim--Diamond model in a slow ramp. (b) Temperature during a 400\,s triangular power cycle. (c) Confinement state.}{fig:lh}
+
+\section{Critical Phenomena}\label{sec:crit}
+\subsection{Slowing down and exponents}
+Relaxation times measured by perturbing the nonlinear equation agree with $-1/\lambda$. They diverge with exponent \NslowFold\ at the fold and \NslowCusp\ at the cusp (Fig.~\ref{fig:slow}). At the cusp we obtain $\beta=\NbetaE$, $1/\delta=\NdeltaInv$ and $\gamma=\NgammaE$ (Fig.~\ref{fig:exp}). These mean-field values follow from the Taylor expansion of any smooth function at a cusp. They are not evidence for a phase transition.
+\fig{fig11_slowing}{(a) Relaxation time near the fold and the cusp: nonlinear ODE (symbols) and $-1/\lambda$ (lines). (b) Predicted $\tau_{\rm relax}/\tE$ versus gain, divided by its low-$Q$ value, Eq.~(\ref{eq:enh}).}{fig:slow}
+\fig{fig16_exponents}{Exponents at the 0-D cusp. Lines are fits to the points closest to the critical point.}{fig:exp}
+\subsection{Fluctuations}
+With 0.1\,\% loss-rate noise the variance of $T$ rises \NvarGain-fold as $n\tE$ approaches the fold from 30\,\% to 0.3\,\% above it, and the correlation time from \NtacFirst\ to \NtacLast\,s (Fig.~\ref{fig:fluc}). Simulated variances agree with linear theory within \NvarErr\,\% and correlation times with $1/|\lambda|$ within \NtacErr\,\%. Early-warning signals of this kind \cite{Scheffer2009} exist here, but they indicate a nearby fold and not a statistical transition.
+\fig{fig12_fluctuations}{Fluctuations of the burning state approaching the fold. (a) Variance (bars: standard error over four runs). (b) Autocorrelation against scaled lag; dotted: exponential. (c) Power spectra.}{fig:fluc}
+\subsection{Escape between states}
+Between the folds, noise can switch the plasma. Simulated times to thermal runaway agree with the backward equation: for $\sigma=0.6$, $\NescMC\pm\NescSE$\,s against \NescFP\,s (Stratonovich) and $\NescItoMC\pm\NescItoSE$\,s against \NescItoFP\,s (It\^o). The factor of almost two between the readings shows why the interpretation must be stated (Fig.~\ref{fig:esc}). Such strong fluctuations were chosen to make events observable. For $\sigma=0.1$ the backward equation gives mean times of order $\NescTen$\,s for quenching at mid-window. Moderate global fluctuations therefore do not blur the transition except very close to a fold. The simulated burning fraction (\NoccMC) and the Fokker--Planck value (\NoccFP) differ because even long runs contain few switches.
+\fig{fig13_escape}{Stochastic switching inside the bistable window. (a) Mean time to runaway versus $1/\sigma^2$: simulations with at least 20 events (symbols, two standard errors) and backward equation (lines). (b) Stationary density. (c) Probability of the burning state versus auxiliary power.}{fig:esc}
+\subsection{Space, size and the thermodynamic limit}
+Fig.~\ref{fig:space} shows ignition in the radial model and fronts in a large slab with local losses. The front speed changes sign at $\paux=\NfrontZero$\,kW/m$^3$, against \NfrontEq\,kW/m$^3$ from the equal-area rule, and scales as $\chi^{\NfrontChi}$. A hot cylinder grows only above a radius of \NRcrit\,m, close to $\chi/v=\NRest$\,m. The equations are thus of the Schl\"ogl type, with nucleation and coexistence, \emph{if} the system is much larger than a front width.
+\fig{fig14_spatial}{Radial and slab models. (a) Ignition of a cylinder ($a=2$\,m, $\chi=0.6$\,m$^2$/s). (b) Front speed in a slab with $\tau_{\rm loc}=1.4$\,s, $\chi=0.2$\,m$^2$/s. (c) A propagating front; orange: position of the unstable temperature.}{fig:space}
+A confined plasma is not in that regime. At the ignition fold of the diffusive model the critical $n\tE$ (volume-averaged definition) is $\NntauRad$\,s\,m$^{-3}$ for every radius from 0.7 to 16\,m, and the second mode decays at $|\lambda_1|\tE=\NgapT$ regardless of size (Fig.~\ref{fig:fss}a). Burning branches for $a=1$, 4 and 16\,m coincide (Fig.~\ref{fig:fss}b). This is Proposition~\ref{prop:sim} in numerical form: exactly one mode becomes critical, and larger machines do not approach a sharper transition. By the same proposition the size independence, though not the value \NgapT, carries over to temperature-dependent and gradient-dependent $\chi$. We did not check that case numerically.
+
+If a local loss is added, the gap falls from \NgapLfirst\ at $a=\NaLfirst$\,m to \NgapLlast\ at $a=\NaLlast$\,m, and many modes become soft. Only then does a thermodynamic limit exist. We examined it with the cusp normal form on lattices with local noise. In one dimension the Binder cumulants for $L=32$--256 show no crossing within errors; larger systems are less ordered. In two dimensions they cross near $r=\NcrossR$ with $U_4=\NcrossU$ for the largest pair. The known two-dimensional Ising value is about 0.61, so the sizes used ($L\le32$) show corrections to scaling, and we do not quote $\nu$ or $z$. Because fast parallel transport equalises temperature on a flux surface, the radial problem has effective dimension one, for which no transition is expected at finite noise.
+\fig{fig15_fss}{Size dependence. (a) Decay rate of the second mode in units of $1/\tE$ at the ignition fold. (b) Burning branch for three radii (curves coincide). (c, d) Binder cumulant of the normal form in one and two dimensions (jackknife errors, 16 seeds). $L$ is the physical size; the lattice spacing is fixed.}{fig:fss}
+
+\section{Experimental Validation}
+\subsection{Power degradation}
+Ordinary least squares on HDB5 gives $\alpha=\NalphaH$, with a 95\,\% interval of \NalphaLo--\NalphaHi\ when whole devices are resampled. This agrees with 0.69 in IPB98(y,2). Weighting devices equally gives \NalphaW. Within single devices $\alpha$ ranges from \NwithinLo\ to \NwithinHi. Heating power is correlated with current and size across devices, which adds to this spread. The regression explains $R^2=\NhdbR$ of the variance of $\ln\tE$, but this measures in-sample fit. When a device is left out, its confinement is mispredicted by up to a factor of two (Fig.~\ref{fig:resid}b). A power law with one exponent is thus a coarse description, and the interval for $Q_c$ inherits that.
+\subsection{Dynamic energy balance on MAST}
+We integrated $\dot W=P(t)-W/\tE$ from the measured initial energy, with $\tE\propto I_p^{a_I}n^{a_n}P^{-\alpha}$, and scored only shots not used for fitting (five folds by shot). Table~\ref{tab:mast} gives the ablation. The full model reaches $R^2=\NmastRFull$. Without power degradation this falls to \NmastRNoP, and with constant $\tE$ to \NmastRConst. The fitted $\alpha=\NmastAlpha$ (95\,\%: \NmastAlo--\NmastAhi) exceeds the database value. The heating power was not corrected for beam shine-through or fast-ion loss, and the EFIT energy includes fast ions, so this value should not be read as a transport exponent. The central 95\,\% of residuals span $\NmastPlo$ to $+\NmastPhi$\,\%. Successive residuals within a shot are correlated, so the number of independent tests is closer to the number of shots than to the number of time points.
+
+We also fitted the loss-power closure of Eq.~(\ref{eq:lamloss}). It gives $R^2=\NmastRLoss$ and an r.m.s. error of \NmastELoss\,kJ, against \NmastEFull\,kJ for heating power, with $\alpha=\NmastAlphaLoss$. The data lean towards loss power, but the difference is small and we do not consider the question settled.
+\begin{table}[htbp]\centering\caption{Held-out errors of the MAST stored-energy prediction (\NmastN\ shots).}\label{tab:mast}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule Model & RMSE [kJ] & MAE [kJ] & NRMSE & $R^2$\\\midrule
+$\tE(I_p,n,P)$ & \NmastEFull & \NmastAFull & \NmastNFull & \NmastRFull\\
+same, with $P_L$ for $P$ & \NmastELoss & \NmastALoss & \NmastNLoss & \NmastRLoss\\
+$\tE(I_p,n)$, $\alpha=0$ & \NmastENoP & \NmastANoP & \NmastNNoP & \NmastRNoP\\
+$\tE(P)$ only & \NmastEPOnly & \NmastAPOnly & \NmastNPOnly & \NmastRPOnly\\
+constant $\tE$ & \NmastEConst & \NmastAConst & \NmastNConst & \NmastRConst\\
+persistence, $W=W(0)$ & \NmastEPers & \NmastAPers & \NmastNPers & \NmastRPers\\
+mean of other shots & \NmastEMean & \NmastAMean & \NmastNMean & \NmastRMean\\\bottomrule\end{tabular}\end{table}
+\fig{fig20_experiment}{Comparison with data. (a) Published tokamak results, model contours for $Q=1$, 10 and ignition, and the cusp value of $n\tE$ (convention A). (b) Measured gain and thermal model with 50:50 fuel; bars: range over nine profile shapes. (c) HDB5 regression. (d) MAST stored energy, held-out predictions.}{fig:exptl}
+\fig{fig20b_residuals}{Residuals. (a) MAST, held-out. (b) HDB5, mean log error of each device when it is excluded from the fit (number of records in brackets); orange: larger than the overall scatter.}{fig:resid}
+\subsection{D--T gain}
+Table values of $T$, $n$ and $\tE^*$ give a predicted thermal $Q$ with no fitted parameter. For JET 42976 the model gives \NQjetP\ against \NQjetM\ measured, and for JET 104600, \NQjetThreeP\ against \NQjetThreeM. For the other five shots the model is too high, up to more than a hundredfold for TFTR 68522. The source tables do not state the fuel mix, and we assumed 50:50. The extreme case is what a discharge with little or no tritium would give, but we did not verify the mixture, so these points neither confirm nor refute the model. Beam--target reactions, which the model omits, would raise the measured gain and cannot explain the excess. The transient definition of $\tE^*$ also biases the comparison upwards when much of the input power goes into raising $W$. The comparison supports the order of magnitude of the alpha term and no more.
+\subsection{Distance from the bistable region}
+The largest $n\tE$ in the data is \NmaxNtau\ of the cusp value, from a plasma far too cold to burn; above 4.3\,keV the largest is \NmaxNtauHot. No listed tokamak experiment has entered the region where the models predict bistability. Experiments therefore cannot yet confirm or exclude ignition hysteresis.
+\subsection{L--H threshold}
+In TCV data the loss power at the transition is \NtcvRatio\ times the Martin scaling \cite{Martin2008} in the median, with an r.m.s. scatter of \NtcvRms\ in $\ln P$ (Fig.~\ref{fig:tcv}). The public subset does not contain the power at the back transition, so the width of L--H hysteresis could not be tested.
+\fig{fig20c_tcv}{TCV L--H transitions. (a) Loss power versus the Martin scaling. (b) Ratio versus density (Spearman correlation \NtcvRho).}{fig:tcv}
+
+\section{Uncertainty Quantification}
+Table~\ref{tab:unc} ranks the uncertainties. Numerical errors are negligible compared with model-form errors. The intervals for $Q_c$ include the uncertainty of $\alpha$ but not that of the model itself.
+\begin{table}[htbp]\centering\caption{Main uncertainties.}\label{tab:unc}\small
+\begin{tabular}{@{}p{0.3\linewidth}p{0.62\linewidth}@{}}\toprule Source & Effect \\\midrule
+Radiation inside or outside $\tE$ & median $Q_c$ \NQcCISepmed\ versus \NQcCIInmed\\
+$\alpha$ between devices & \NQcCISeplo--\NQcCISephi\ or \NQcCIInlo--\NQcCIInhi\ (95\,\%)\\
+Heating or loss power in $\tE$ & absolute relaxation times change by $1-\alpha$; steady states and Eq.~(\ref{eq:enh}) do not\\
+One versus two temperatures & bistable window at $\tE=1.25$\,s shrinks from \NMoneFoldLo--\NMoneFoldHi\ to \NMtwoFoldLo--\NMtwoFoldHi\,kW/m$^3$\\
+Reactivity & below 1\,\%\\
+Time step, grid, solver & below 5\,\% for exit times (statistical); far below 1\,\% otherwise\\
+Noise amplitude in a burning plasma & unknown; escape times change by many orders of magnitude\\\bottomrule\end{tabular}\end{table}
+
+\section{Discussion}
+\subsection{Is a phase-transition theory needed?}
+The strongest objection to our starting hypothesis is that a nonlinear energy balance explains everything seen here. We tested it and agree. Every steady-state and near-critical result of Models 1 and 2 follows from the shape of $\sv$ and one exponent. What looks critical is the softening of one eigenvalue. Calling this a phase transition adds no predictive content. The statistical language would become necessary only if a plasma were many correlation lengths wide with local losses, or if turbulence itself underwent a transition, which this work does not address.
+\subsection{Classification}
+\begin{itemize}
+\item 0-D energy balance, $n\tE$ above the cusp: \textbf{deterministic bifurcation} (category B).
+\item Below the cusp, including all existing experiments as placed in the model: \textbf{crossover} (category A).
+\item Bistable region with noise: \textbf{stochastic switching} (category D), extremely rare for moderate noise.
+\item Diffusive radial model: \textbf{one-mode bifurcation} at every size; \textbf{no statistical transition}.
+\item Hypothetical large two-dimensional system with local loss: consistent with a statistical transition; \textbf{not a tokamak}.
+\item Real ignition: \textbf{undecidable} with present magnetic-confinement data.
+\end{itemize}
+\subsection{Predictions that can be tested}\label{sec:pred}
+All assume fixed density, no change of confinement mode and convention B with $\alpha=0.69$.
+\begin{enumerate}
+\item \textbf{Slowing down below ignition.} By Eq.~(\ref{eq:enh}), $\tau_{\rm relax}/\tE$ grows with $Q$. Relative to its low-$Q$ value at 10\,keV, it is \NenhTwob\ at $Q=2$, \NenhFiveb\ at $Q=5$ and \NenhTenb\ at $Q=10$; at 7\,keV and $Q=10$ it is \NenhTena. The absolute value depends on the closure: at $Q=10$ and 10\,keV it is \NenhTenb\ if heating power sets $\tE$ and \NlossTen\ if loss power does. The low-$Q$ reference must therefore be measured in the same device. It can be measured by power modulation, in devices designed for $Q$ around 10 such as SPARC \cite{Creely2020}. At $Q=0.65$, as in JET, the effect is only about 10\,\%, probably hidden by profile and density changes.
+\item \textbf{No static hysteresis below $Q_c$.} A loop whose area vanishes linearly with sweep rate is dynamic; one that saturates with a 2/3 correction shows bistability. An L--H back transition would also give a static loop and has to be excluded separately.
+\item \textbf{Size.} At equal $n\tE$, profiles and $\alpha$, the normalised width of the transition should not shrink in larger machines. A systematic sharpening would contradict our conclusion.
+\end{enumerate}
+If $\tau_{\rm relax}/\tE$, measured in one device at fixed temperature, does not rise with $Q$, this would falsify the first prediction and, with it, the simple form of alpha feedback used here.
+
+\section{Limitations}
+\begin{itemize}
+\item Fixed density; no ohmic heating; $\alpha$ constant; no dependence of $\tE$ on $T$ other than through power.
+\item No magnetohydrodynamic activity, sawteeth, fast-ion instabilities, density or beta limits. Several predicted hot states (up to 60\,keV and more) would violate operational limits in real devices and are mathematical solutions only.
+\item No synchrotron or line radiation. Heavy impurities such as tungsten are not modelled.
+\item Uniform density and constant $\chi$ in the radial model; no critical-gradient stiffness.
+\item The Hopf bifurcation was followed at one operating point. We inferred the lack of a stable cycle from a simulation and did not compute the Lyapunov coefficient.
+\item Noise model without experimental calibration.
+\item The fuel mixture of the D--T shots was not verified.
+\item The literature check is incomplete: key older papers could not be read in full.
+\end{itemize}
+
+\section{Future Work}
+Useful next steps are: reading the unverified prior art; checking the size argument numerically with stiff, temperature-dependent transport; deciding between the heating-power and loss-power closures with power steps in existing devices; using time-resolved D--T data to measure relaxation after power steps; testing critical slowing down on L--H transitions with labelled time series; and adding synchrotron and tungsten radiation. A physically constrained noise level needs fluctuation measurements of global confinement.
+
+\section{Conclusion}
+Within the models studied, ignition is a deterministic saddle-node bifurcation organised by a cusp. The Lawson minimum and the loss of stability are the same point once the power dependence of confinement is included. Hysteresis against auxiliary power requires conditions beyond a cusp whose gain depends on the confinement exponent, between about 5 and 60 for plausible assumptions. Slowing down and growing fluctuations accompany the folds. They do not amount to a statistical phase transition, because diffusive confinement leaves no scale separation between the plasma and its correlation length. The hypothesis of a genuine non-equilibrium phase transition is not supported, and present experiments cannot test ignition itself. The predicted lengthening of relaxation from low $Q$ to $Q\approx2$--10 can be tested before ignition.
+
+\section*{Data Availability}
+HDB5 v2.3 (DOI 10.11578/1814950, CC~BY~4.0) was obtained from a public mirror; two independent mirrors had identical hashes. MAST level-2 data are from the public FAIR-MAST store. The TCV data are at Zenodo (10.5281/zenodo.14996664, CC~BY~4.0). Tables of Refs.~\cite{Wurzel2022,Wurzel2025} were read from their arXiv sources. The JET time series and the 302-shot TCV set were not accessible to us.
+\section*{Code Availability}
+All code, configuration, seeds and result files are in the accompanying repository. \texttt{python -m experiments.run\_all --profile full} regenerates every figure, and \texttt{python -m paper.build} regenerates every number quoted here.
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\appendix
+\section{Constants and parameterisations}
+Bosch--Hale reactivity: $\sv=C_1\theta\sqrt{\xi/(m_rc^2T^3)}\,e^{-3\xi}$ (cm$^3$/s, $T$ in keV), $\xi=(B_G^2/4\theta)^{1/3}$ and
+\[\theta=T\Big/\Bigl[1-\frac{T(C_2+T(C_4+TC_6))}{1+T(C_3+T(C_5+TC_7))}\Bigr],\]
+with $B_G=34.3827$, $m_rc^2=1124656$\,keV, $C_1=1.17302\times10^{-9}$, $C_2=1.51361\times10^{-2}$, $C_3=7.51886\times10^{-2}$, $C_4=4.60643\times10^{-3}$, $C_5=1.35\times10^{-2}$, $C_6=-1.0675\times10^{-4}$, $C_7=1.366\times10^{-5}$.
+
+The ion-heating fraction is $f_i=x^{-1}\int_0^x\dd y/(1+y^{3/2})$ with $x=E_\alpha/E_c$ and $E_c=14.8\,A_\alpha\bar Z^{2/3}T_e$, $\bar Z=\sum_jn_jZ_j^2/(n_eA_j)$. The equilibration rate and Coulomb logarithm follow the NRL formulary form.
+\section{Critical exponents of the cusp}
+For $\dot x=h+rx-x^3$: at $h=0$ the stable states are $\pm\sqrt r$, so $\beta=1/2$. At $r=0$, $x=h^{1/3}$, so $\delta=3$. For $r<0$, $\partial x/\partial h=1/|r|$, so $\gamma=1$, and the relaxation time is $1/|r|$. At a fold, $\dot x=\mu-x^2$ gives $\lambda=-2\sqrt\mu$.
+\section{Spectrum of the linearised transport operator}
+Linearising Eq.~(\ref{eq:rad}) about a steady profile gives $\mathcal L\,u=\chi\nabla^2u+g'(T)u$, which is self-adjoint with weight $r$. For $g'=0$ the eigenvalues are $-\chi j_{0,k}^2/a^2$ with $j_{0,1}=2.405$ and $j_{0,2}=5.520$; the code reproduces the first to $10^{-4}$. At the fold $\lambda_0=0$, while $\lambda_1$ stays of order $-(j_{0,2}^2-j_{0,1}^2)\chi/a^2$. The centre manifold is one-dimensional for every $a$.
+\section{Items not verified}
+\begin{itemize}
+\item Exponents $\nu$ and $z$ of a spatial transition: lattices too small, and the relevant physical system has no such transition.
+\item Relaxation times, transition points and hysteresis widths from D--T experiments: no public time series was found.
+\item EAST, DIII-D, KSTAR, JT-60U/SA and W7-X time series: not obtained. These devices enter only through published table values or HDB5.
+\item GPU computation: a GPU (RTX~3070) was detected, but CPU runs were sufficient.
+\end{itemize}
+\end{document}

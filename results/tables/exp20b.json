@@ -1,0 +1,10 @@
+{
+ "n_total": 92,
+ "n_used": 82,
+ "n_shots": 61,
+ "median_ratio": 1.5565540818799288,
+ "rms_ln": 0.5358956710324695,
+ "spearman_n": 0.2112188591765436,
+ "finite_THL": 82,
+ "note": "H-L back-transition POWER is not in the limited dataset, so hysteresis width cannot be tested"
+}

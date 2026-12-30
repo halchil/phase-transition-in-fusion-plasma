@@ -1,0 +1,9 @@
+[project]
+name = "fusion-phase-transition"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = ["numpy","scipy","sympy","pandas","matplotlib","plotly","numba","xarray","h5py","SALib","openpyxl","zstandard","fastapi","uvicorn","httpx","pymupdf","pytest","pytest-xdist"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,357 @@
+{
+ "runs": {
+  "exp01": {
+   "status": "ok",
+   "seconds": 4.3,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:36:46",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp01.json",
+    "results/datasets/exp01.npz"
+   ]
+  },
+  "exp02": {
+   "status": "ok",
+   "seconds": 4.9,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:36:46",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp02.json",
+    "results/datasets/exp02.npz"
+   ]
+  },
+  "exp03": {
+   "status": "ok",
+   "seconds": 3.9,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:36:46",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp03.json",
+    "results/datasets/exp03.npz"
+   ]
+  },
+  "exp04": {
+   "status": "ok",
+   "seconds": 5.6,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:36:47",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp04.json",
+    "results/datasets/exp04.npz"
+   ]
+  },
+  "exp05": {
+   "status": "ok",
+   "seconds": 4.5,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:36:47",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp05.json",
+    "results/datasets/exp05.npz"
+   ]
+  },
+  "exp06": {
+   "status": "ok",
+   "seconds": 4.5,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:36:47",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp06.json",
+    "results/datasets/exp06.npz"
+   ]
+  },
+  "exp07": {
+   "status": "ok",
+   "seconds": 15.6,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:37:01",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp07.json",
+    "results/datasets/exp07.npz"
+   ]
+  },
+  "exp08": {
+   "status": "ok",
+   "seconds": 3.0,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:37:01",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp08.json",
+    "results/datasets/exp08.npz"
+   ]
+  },
+  "exp09": {
+   "status": "ok",
+   "seconds": 7.9,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:37:01",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp09.json",
+    "results/datasets/exp09.npz"
+   ]
+  },
+  "exp11": {
+   "status": "ok",
+   "seconds": 4.0,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:37:01",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp11.json",
+    "results/datasets/exp11.npz"
+   ]
+  },
+  "exp16": {
+   "status": "ok",
+   "seconds": 2.8,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:37:01",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp16.json",
+    "results/datasets/exp16.npz"
+   ]
+  },
+  "exp18": {
+   "status": "ok",
+   "seconds": 1.8,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:37:01",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp18.json",
+    "results/datasets/exp18.npz"
+   ]
+  },
+  "exp19": {
+   "status": "ok",
+   "seconds": 25.6,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:37:14",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp19.json",
+    "results/datasets/exp19.npz"
+   ]
+  },
+  "exp21": {
+   "status": "ok",
+   "seconds": 34.0,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:37:23",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp21.json",
+    "results/datasets/exp21.npz"
+   ]
+  },
+  "exp23": {
+   "status": "ok",
+   "seconds": 1.6,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:37:23",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp23.json",
+    "results/datasets/exp23.npz"
+   ]
+  },
+  "exp10": {
+   "status": "ok",
+   "seconds": 6.9,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:37:30",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp10.json",
+    "results/datasets/exp10.npz"
+   ]
+  },
+  "exp12": {
+   "status": "ok",
+   "seconds": 35.6,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:38:07",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp12.json",
+    "results/datasets/exp12.npz"
+   ]
+  },
+  "exp13": {
+   "status": "ok",
+   "seconds": 179.3,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:40:30",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp13.json",
+    "results/datasets/exp13.npz"
+   ]
+  },
+  "exp14": {
+   "status": "ok",
+   "seconds": 17.3,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:40:30",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp14.json",
+    "results/datasets/exp14.npz"
+   ]
+  },
+  "exp17": {
+   "status": "ok",
+   "seconds": 5.7,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:40:30",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp17.json",
+    "results/datasets/exp17.npz"
+   ]
+  },
+  "exp20": {
+   "status": "ok",
+   "seconds": 37.0,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:40:31",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp20.json",
+    "results/datasets/exp20.npz"
+   ]
+  },
+  "exp22": {
+   "status": "ok",
+   "seconds": 39.2,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:40:31",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp22.json",
+    "results/datasets/exp22.npz"
+   ]
+  },
+  "exp15": {
+   "status": "ok",
+   "seconds": 194.6,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:43:46",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp15.json",
+    "results/datasets/exp15.npz"
+   ]
+  },
+  "exp24": {
+   "status": "ok",
+   "seconds": 15.1,
+   "code": "3d7214bf02925273",
+   "profile": "full",
+   "finished": "2026-12-30T14:44:02",
+   "git": "1d48cb1e6e9c803ebc24a0935cb4818fd72ef2a0",
+   "dirty": true,
+   "seeds": "fixed in source (see experiments/ext.py)",
+   "outputs": [
+    "results/tables/exp24.json",
+    "results/datasets/exp24.npz"
+   ]
+  }
+ },
+ "environment": {
+  "python": "3.12.10",
+  "os": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 167 Stepping 1, GenuineIntel",
+  "cores": 16,
+  "gpu_detected": "NVIDIA GeForce RTX 3070, 8192 MiB",
+  "gpu_used": false,
+  "libraries": {
+   "numpy": "2.5.5",
+   "scipy": "1.18.1",
+   "numba": "0.68.1",
+   "matplotlib": "3.11.2",
+   "pandas": "3.1.2",
+   "SALib": "1.6.0",
+   "h5py": "3.16.0"
+  }
+ }
+}

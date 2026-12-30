@@ -1,0 +1,311 @@
+\documentclass[11pt,a4paper]{ltjsarticle}
+\usepackage[haranoaji]{luatexja-preset}
+\input{../preamble.tex}
+\newtheorem{prop}{命題}
+\renewcommand{\proofname}{証明}
+\emergencystretch=2em
+\title{核融合プラズマの自己点火における\\非平衡相転移と非線形分岐の数値的研究}
+\author{著者名・所属は責任研究者が記入する}
+\date{2026年12月30日\\[4pt]\normalsize\textbf{未査読の研究報告書}。作成にAIを大幅に利用した。}
+\begin{document}
+\maketitle
+\begin{abstract}
+磁場閉じ込めの重水素・三重水素(D--T)プラズマの自己点火は、統計力学の意味での非平衡相転移なのか、それともエネルギー収支の分岐なのか。0次元、2温度、灰の蓄積、確率、1次元径方向の各モデルと、公開された実験データを用いて調べた。0次元モデルでは、点火はカスプの内側で起こるサドルノード分岐である。閉じ込め時間が加熱パワーに対して$\tE\propto P^{-\alpha}$と劣化するとき、折れ点の温度は$\dd\ln\sv/\dd\ln T=1/(1-\alpha)$で決まる。加熱の上げ下げに対するヒステリシスが消える端点(カスプ)での増倍率$Q_c$は、放射を$\tE$に含めれば$\alpha$だけで決まる。値は$\alpha=0$で$Q_c=\NQcA$(制動放射を別に扱う場合)、$\alpha=0.69$で$Q_c=\NQcB$である。\NhdbDev 装置、\NhdbN 件のH-modeデータの再解析では$\alpha=\NalphaH$(95\,\%区間\NalphaLo--\NalphaHi)となった。このため$Q_c$には約3倍の不確かさがあり、炉心放射の扱いにも強く依存する。折れ点では緩和時間と揺らぎが平均場の指数で発散する。ただしこれは1つの集団モードの性質にすぎない。損失が拡散で決まる場合、厳密な相似則によって装置の大きさと相関長の比が固定される。そのため熱力学極限は存在せず、サイズを大きくしても転移は鋭くならない。以上から、調べたモデルでの点火は、$Q>Q_c$側では決定論的分岐、それより下では滑らかなクロスオーバーである。統計的な相転移を支持する結果は得られなかった。使用したデータには双安定領域に達した実験がなく、中心的な予測は未検証の外挿である。点火前に行える検証として、$Q$に伴う$\tau_{\rm relax}/\tE$の増大を測ることを提案する。$Q=10$、$T=10$\,keV、$\alpha=0.69$では、$Q$が小さいときの約\NenhTenb 倍になる。
+\end{abstract}
+\noindent\textbf{キーワード:} 点火、燃焼プラズマ、熱的安定性、カスプ分岐、臨界減速、非平衡相転移、閉じ込め比例則
+\tableofcontents
+
+\section{序論}
+Lawson条件\cite{Lawson1957}は、核融合出力が損失と釣り合うために必要な閉じ込めの良さを示す。これは定常状態が\textbf{存在する}ための条件である。その状態が安定か、複数の状態が共存するか、しきい値の近くでプラズマがどう振る舞うかは、この条件からは分からない。燃焼プラズマは正のフィードバックを持つ開放・駆動・非線形の系なので、点火を相転移の言葉で語りたくなる。しかし相転移という言葉には、多数の弱く結合した要素の協同、系を大きくしたときの特異な極限、スケーリング則という具体的な主張が含まれる。2つの安定解を持つ微分方程式は、それだけではどれも満たさない。
+
+本論文はこの2つの記述を区別する。研究課題と短い答えを表\ref{tab:rq}に示す。現象の分類として、(A)滑らかなクロスオーバー、(B)決定論的分岐、(C)雑音誘起の遷移、(D)共存する状態間の確率的な切り替え、(E)統計的な非平衡相転移、(F)有限系の擬臨界現象の6つをあらかじめ定めた。(E)と判定するには、系の大きさとは独立な微視的長さを単位として相関長が発散すること、サイズとともに転移が鋭くなること、スケーリングで曲線が重なることを求める。
+\begin{table}[htbp]\centering\caption{研究課題と、本研究から言えること。}\label{tab:rq}\small
+\begin{tabular}{@{}p{0.4\linewidth}p{0.55\linewidth}@{}}\toprule
+課題 & 答え \\\midrule
+RQ1 点火を非平衡相転移として書けるか & 分岐としては書ける。統計的な相転移としては支持されない(\ref{sec:crit}節)。\\
+RQ2 適切な秩序変数はあるか & 理論ではカスプを基準にした温度、実験では$\pa/(\paux+\pa)$。$\pa/p_{\rm loss}$は独立な量ではない(\ref{sec:op}節)。\\
+RQ3 連続か不連続か & カスプより上では不連続、下では滑らか(\ref{sec:bif}節)。\\
+RQ4 双安定とヒステリシスの条件は & $n\tE$がカスプの値を超え、$\paux$が2つの折れ点の間にあること(図\ref{fig:phase})。\\
+RQ5 臨界減速と揺らぎの増大は & モデルでは平均場の指数で現れる。実験では未測定。\\
+RQ6 L--H遷移との関係は & 独立した機構だが、加熱を通じて結合する(探索的、\ref{sec:lh}節)。\\
+RQ7 Lawson条件と安定性の関係は & 点火曲線の最小点がサドルノード点である(命題\ref{prop:fold})。\\
+RQ8 実験と整合するか & 核融合を除くエネルギー収支は、学習に使わないMAST放電で整合。点火自体は現在検証できない。\\
+RQ9 分岐と相転移を区別できるか & $1/\tE$を単位とした固有値の間隔と、サイズ依存性で区別できる(命題\ref{prop:sim})。\\
+RQ10 検証可能な予測は & \ref{sec:pred}節に示す。\\\bottomrule
+\end{tabular}\end{table}
+
+\section{関連研究}
+60件の文献を調べた。このうち35件は書誌情報だけ、21件は要旨、4件は本文の一部を確認した。各文献の確認状況はリポジトリに記録した。調査日は2026年12月30日である。
+
+\textbf{Lawson解析}\quad WurzelとHsu\cite{Wurzel2022,Wurzel2025}は条件を導き直し、達成された実験値をまとめた。本研究では、その最小値を検算に、表をデータとして使う。GuazzottoとBetti\cite{Guazzotto2017}は、多流体モデルでは単一流体モデルより大きなLawson積が必要だと報告している。
+
+\textbf{熱的安定性}\quad 点火した平衡が熱的に不安定になりうることは古くから知られている\cite{Fuchs1980,Mitarai1988}。Voldら\cite{Vold1986}は、安定には損失が加熱より速く温度とともに増える必要があり、点火曲線のすぐ上の運転点は一般に不安定だと述べている。したがって、不安定な点火点と安定な高温点の存在は新しい結果ではない。パラメータの不確かさを含めた点火確率の評価もある\cite{Stotler1991}。
+
+\textbf{閉じ込めの遷移}\quad L--H遷移\cite{Wagner1982}は、分岐\cite{Itoh1988,Shaing1989,Hinton1991}、捕食者・被食者系\cite{Diamond1994,Kim2003,Schmitz2012}、ヒステリシス\cite{Chatthong2016,Kim2011,Grander2024}として研究されてきた。総説に\cite{Connor2000,Wagner2007}がある。近年は、確率的な捕食者・被食者モデルがシミュレーションから抽出されている\cite{Huang2026}。本研究と題名の近い論文\cite{Li2014}があるが、扱うのは周辺部の密度と径電場であり、反応率が駆動する分岐ではない。
+
+\textbf{統計物理}\quad 非平衡相転移の判定基準は\cite{Hinrichsen2000,Odor2004,Hohenberg1977,Binder1987}にまとめられている。本研究の空間モデルは、Schl\"ogl\cite{Schlogl1972}の双安定な反応拡散系と同じ型である。せん断流の実験\cite{Lemoult2016}は、普遍性クラスを示すのに必要な証拠の水準を表している。雑音誘起の相転移には、空間結合とサイズ依存性が必要である\cite{VandenBroeck1994}。水素燃焼の着火を、軌道空間での共存として論じた研究もある\cite{Newcomb2017}。
+
+\textbf{残された問い}\quad 今回の検索では、カスプでの増倍率を閉じ込め指数の関数として与えた文献も、点火と統計的な相転移をサイズの議論で区別した文献も見つからなかった。導出は初等的で、すでに知られている可能性がある。先取権は主張しない。
+
+\section{理論的枠組み}
+\subsection{反応と加熱}
+D + T $\to$ $^4$He(3.5\,MeV)+ n(14.1\,MeV)の反応率密度は$n_Dn_T\sv$、α加熱密度は$\pa=f_{\rm dep}n_Dn_T\sv E_\alpha$である。反応率係数にはBosch--Haleの式\cite{Bosch1992}(適用範囲$0.2\le T_i\le100$\,keV)を使う。実装は文献の表の4点と0.1\,\%以内で一致した。独立な確認として、同じ文献の断面積をMaxwell分布で直接積分した結果とも、\NreacInt\,\%以内で一致した(図\ref{fig:react})。よく使われる近似$1.1\times10^{-24}T^2$\,m$^3$/sの誤差は、10--20\,keVで最大\NquadErr\,\%、5\,keVで\NquadFive\,\%に達するため、本研究では使わない。中心となる量は対数勾配
+\begin{equation} S(T)=\frac{\dd\ln\sv}{\dd\ln T}\end{equation}
+である。
+\fig{fig01_reactivity}{D--T反応率。(a) Bosch--Haleの式、断面積の直接積分、2次近似。(b) 対数勾配$S(T)$。印は$S=1$、2、3.23となる温度。}{fig:react}
+
+\subsection{エネルギー収支と放射の数え方}
+$w=\tfrac32(n_e+\sum_jn_j)T\equiv c_wT$とすると、一様なプラズマの収支は
+\begin{equation}\frac{\dd w}{\dd t}=\paux+\pa-\frac{w}{\tE}-p_{\rm br},\qquad p_{\rm br}=C_Bn_e^2Z_{\rm eff}T_e^{1/2}\label{eq:bal}\end{equation}
+となる。$C_B=5.34\times10^{-37}$\,W\,m$^3$\,keV$^{-1/2}$である\cite{Wurzel2022}。放射は二重に数えやすいので、次の2つの規約を明示して使い分ける。
+\begin{description}
+\item[規約A] $\tE$は輸送だけを表し、一定とする。制動放射は別に引く。
+\item[規約B] 多装置比例則\cite{ITERPB1999}と同じく、全加熱パワー$P=\paux+\pa$を使って$\tE=\tau_0(P/P_0)^{-\alpha}$とする。放射はすでに$\tE$に含まれるので、式(\ref{eq:bal})の$p_{\rm br}$は落とす。
+\end{description}
+両者を混ぜた場合も計算した。シンクロトロン放射\cite{Albajar2001}と線放射は無視した。高温や重い不純物がある場合には限界となる。
+
+\subsection{増倍率、ブレークイーブン、点火}
+$Q=p_{\rm fus}/\paux$である。$Q=1$が科学的ブレークイーブン、$\paux=0$すなわち$Q\to\infty$が点火である。正味の発電にはさらに変換効率が関わるので、本論文では扱わない。$\fa=\pa/(\paux+\pa)$と$E_{\rm fus}/E_\alpha\simeq5$から
+\begin{equation}Q=\frac{5}{f_{\rm dep}}\frac{\fa}{1-\fa}\label{eq:Q}\end{equation}
+を得る。
+
+\subsection{無次元量}
+式(\ref{eq:bal})を$w/\tE$で割ると、制御変数として$\pa\tE/w$と$\paux\tE/w$が現れる。ほかに、放射の割合$p_{\rm br}\tE/w$、電子・イオン間の熱交換$\nu_{\rm eq}\tE$、α粒子の減速時間$\tau_{\rm sd}/\tE$、灰の滞留$\rho=\tau_{\rm He}^*/\tE$、燃焼度$n\sv\tE/2$がある。規約Bのモデル1に入るのは最初の2つだけである。
+
+\subsection{秩序変数の候補}\label{sec:op}
+候補を表\ref{tab:op}で比べる。外部加熱のない定常状態では、エネルギー保存から、自明でない\textbf{すべての}解で$\pa/p_{\rm loss}=1$となる。安定か不安定かによらないため、相を区別する量にはならない。
+\begin{table}[htbp]\centering\caption{秩序変数の候補。}\label{tab:op}\small
+\begin{tabular}{@{}p{0.25\linewidth}p{0.44\linewidth}p{0.23\linewidth}@{}}\toprule
+候補 & 性質 & 評価 \\\midrule
+$\pa/p_{\rm loss}$ & $\paux=0$では保存則により1。それ以外では$1-\paux/p_{\rm loss}$ & 不採用\\
+$\pa/(\pa+\paux)$ & 0から1の範囲。点火で飽和する。測定できる & 実験に最適\\
+$(T-T_c)/T_c$ & 符号を持つ。カスプで平均場のスケーリングに従う。$T_c$は理論で与える & 理論に最適\\
+規格化した$p_{\rm fus}$ & 67\,keV以下で$T$の単調関数。直接測定できる & 使用可\\
+高温領域の体積割合 & プラズマがフロント幅より十分大きいときだけ意味がある & 拡散支配では不可\\
+燃焼状態の滞在確率 & 雑音があり、観測時間が脱出時間より長いときだけ決まる & 診断用\\\bottomrule
+\end{tabular}\end{table}
+
+\section{支配方程式}
+\textbf{モデル1}は式(\ref{eq:bal})である。特に断らない限り、$n_e=10^{20}$\,m$^{-3}$、DとTは等量、不純物なしとする。
+
+\textbf{モデル2}では$T_e$と$T_i$を分ける。
+\begin{align}\tfrac32n_e\dot T_e&=\eta_e\paux+(1-f_i)\pa-\frac{3n_eT_e}{2\tE}-p_{ei}-p_{\rm br},\\ \tfrac32n_i\dot T_i&=(1-\eta_e)\paux+f_i\pa-\frac{3n_iT_i}{2\tE}+p_{ei}.\end{align}
+ここで$p_{ei}=\tfrac32n_e\nu_{\rm eq}(T_e-T_i)$である。イオン加熱の割合$f_i(T_e)$は古典的な減速理論\cite{Stix1972}で求め、10\,keVで\NfiTen、20\,keVで\NfiTwenty となる。$\eta_e=0.5$とし、電子とイオンの閉じ込め時間は等しいと仮定した。
+
+\textbf{モデル3}では、$n_D$、$n_T$、$n_{\rm He}$と高速α粒子のエネルギー$W_f$を加える。
+\begin{align}\dot n_{D}&=\tfrac12\mathcal S-\frac{n_D}{\rho_p\tE}-n_Dn_T\sv,\qquad \dot n_{\rm He}=n_Dn_T\sv-\frac{n_{\rm He}}{\rho\tE},\\ \dot W_f&=f_{\rm dep}n_Dn_T\sv E_\alpha-W_f/\tau_{\rm sd},\qquad \pa=W_f/\tau_{\rm sd}.\end{align}
+$n_T$も同様である。電子密度は準中性条件$n_e=n_D+n_T+2n_{\rm He}+Zn_Z$で決まる。燃料供給$\mathcal S$は一定か、密度の帰還制御とする。
+
+\textbf{モデル4}では、損失率に相対揺らぎ$\zeta(t)$を加え、$1/\tE\to(1+\zeta)/\tE$とする。$\zeta$は標準偏差$\sigma$、相関時間$\tau_c$のOrnstein--Uhlenbeck過程である。$\tau_c$が短い極限はStratonovich型の
+\begin{equation}\dd T=F(T)\,\dd t-\sigma\sqrt{2\tau_c}\,\frac{T}{\tE}\circ\dd W\label{eq:sde}\end{equation}
+となる。It\^o型と読むと、ドリフト項$\sigma^2\tau_cT/\tE^2$が抜ける。違いを示すため両方を計算するが、現実の雑音は有限の相関時間を持つので、Stratonovich型が適切である。燃焼プラズマの$\sigma$の実測値はなく、値を走査した。
+
+\textbf{モデル5}は、密度一様の保存形の径方向輸送方程式である。
+\begin{equation}\frac{\partial w}{\partial t}=\frac1r\frac{\partial}{\partial r}\Bigl(r\chi\frac{\partial w}{\partial r}\Bigr)+\paux(r)+\pa(T)-p_{\rm br}(T)-\frac{w}{\tau_{\rm loc}}.\label{eq:rad}\end{equation}
+軸で熱流束ゼロ、$r=a$で$T=0.2$\,keVとする。これは反応拡散モデルであり、トカマクの電磁流体シミュレーションではない。局所損失$1/\tau_{\rm loc}$は、大きな系を調べるための仮想的な項である。
+
+\textbf{モデル6}では、乱流・帯状流・圧力勾配のKim--Diamond方程式\cite{Kim2003}をモデル1と結合する。結合の形(加熱に比例する駆動、H-modeで$\tE$が2倍)は本研究の仮定であり、結果は探索的なものとして扱う。
+
+\section{数学的解析}\label{sec:math}
+規約Bの定常状態は$P=w/\tE(P)$を満たす。これを解くと損失曲線$L(T)\propto T^{1/(1-\alpha)}$が得られ、
+\begin{equation}\paux=L(T)-\pa(T)\label{eq:curve}\end{equation}
+となる。すべての固定点はこの曲線上にあり、極値が折れ点になる。
+\begin{prop}[成長率]\label{prop:growth}規約Bでは、固定点からの温度のずれは次の率で成長する。
+\begin{equation}\lambda\,\tE=(1-\alpha)\,\fa\,S(T)-1.\label{eq:lam}\end{equation}\end{prop}
+\begin{proof}$c_w\dot T=P-c_wT\,(P/P_0)^\alpha/\tau_0$と書く。$T$で微分し、固定点での関係$P=c_wT/\tE$を使うと$c_w\lambda=(1-\alpha)P'-P/T$となる。$P'=\pa'=S\pa/T$なので、$P/T=c_w/\tE$で割れば結果を得る。\end{proof}
+\paragraph{どのパワーで$\tE$を決めるか}命題\ref{prop:growth}では、$\tE$を加熱パワー$P$の関数とした。一方、閉じ込めのデータベースは損失パワー$P_L=P-\dot W$を使う。両者が等しいのは定常状態だけである。$\tE\propto P_L^{-\alpha}$とすると、エネルギー収支は$\dot w=P-L(T)$になる。定常状態、折れ点、カスプは変わらないが、成長率は
+\begin{equation}\lambda\,\tE=\fa\,S(T)-\frac{1}{1-\alpha}\label{eq:lamloss}\end{equation}
+となり、緩和時間はすべて$1-\alpha$倍に短くなる。$Q\to0$での緩和時間は$(1-\alpha)\tE$で、これは増分閉じ込め時間に当たる。$Q$が小さい極限と比べた伸びは、どちらの定義でも等しい。
+\begin{equation}\frac{(\tau_{\rm relax}/\tE)_{Q}}{(\tau_{\rm relax}/\tE)_{Q\to0}}=\frac{1}{1-(1-\alpha)\fa S(T)}\label{eq:enh}\end{equation}
+非線形方程式に摂動を加えた計算は、両方の成長率を\NclosErr\,\%以内で再現した。そこで、本論文の予測はこの比について述べる。脱出時間、灰による振動、サイズ依存性の計算では$\alpha=0$としたので、2つの定義に差はない。
+\begin{prop}[Lawson最小点は折れ点である]\label{prop:fold}$\paux=0$で点火できる最小の$\tau_0$は$S(T)=1/(1-\alpha)$となる温度で与えられ、そこで$\lambda=0$となる。これは、点火曲線上で$n\tE T^{s}$、$s=\alpha/(1-\alpha)$が最小になる点と同じである。\end{prop}
+\begin{proof}点火には$\tau_0\propto T\,\pa^{-(1-\alpha)}$が必要である。この対数微分は$1-(1-\alpha)S$であり、$\fa=1$とした式(\ref{eq:lam})と同時にゼロになる。点火曲線上では$n\tE\propto T/\sv$なので、$T^{1+s}/\sv$の停留条件は$S=1+s=1/(1-\alpha)$となる。\end{proof}
+したがって、$n\tE$の最小点($s=0$)は$\tE$一定のときの折れ点、三重積の最小点($s=1$)は$\alpha=1/2$のときの折れ点である。制動放射を除くと、それぞれ\NTslopeOne\,keVと\NTslopeTwo\,keVになる。$\alpha=0.69$では\NTslopeB\,keVまで下がる。$\tE$が一定なら、三重積の最小点に力学的な意味はない。
+\begin{prop}[カスプ]\label{prop:cusp}2つの折れ点が合体するのは、さらに$S+\dd\ln S/\dd\ln T=1/(1-\alpha)$が成り立つ点である。そこでは$\fa=1/[(1-\alpha)S(T_c)]$となる。したがって$T_c$と、$f_{\rm dep}=1$での式(\ref{eq:Q})から決まる$Q_c$は、$\alpha$だけの関数である。\end{prop}
+\begin{proof}式(\ref{eq:curve})で$\paux'=\paux''=0$と置く。1階の条件は$L/(1-\alpha)=S\pa$である。両辺を対数微分すると2階の条件になる。密度、$\tau_0$、燃料の希釈、$P_0$は$L$と$\pa$の倍率を変えるだけなので、消える。\end{proof}
+カスプの近くでは、$x=(T-T_c)/T_c$の原点を適切にずらすと、式(\ref{eq:bal})は$\dot x\propto h+rx-x^3$に帰着する。これは\textbf{導出された}局所的な標準形である。一方、温度の全域に偶数次の多項式$a\phi^2+b\phi^4+c\phi^6$を当てはめる根拠はない。エネルギー収支に$\phi\to-\phi$の対称性がないからである。1変数ならポテンシャル$V=-\int F\,\dd T$は必ず存在するが、単位はkeV$^2$/sであり、自由エネルギーではない。多変数では一般に存在しない。また、1変数の自律系ではHopf分岐は起こらない。対称性も常に存在する自明解もないため、ピッチフォーク分岐やトランスクリティカル分岐も一般には現れない。
+\begin{prop}[相似則]\label{prop:sim}$\tau_{\rm loc}=\infty$、$T(a)$固定、$\chi=\chi_0\,g(T,\,a\nabla T/T)$とする。$\chi_0$は大きさ、磁場、密度に依存してよいが、$g$は依存しないとする。$r/a$と$\chi_0t/a^2$を変数とする式(\ref{eq:rad})に、大きさ$a$は$\mathcal N=na^2/\chi_0$と$\paux a^2/(n\chi_0)$を通じてだけ入る。\end{prop}
+\begin{proof}$\pa$と$p_{\rm br}$はともに$n^2$に、$w$は$n$に比例する。輸送の項は、$r/a$と$T$だけの式に$n\chi_0/a^2$をかけた形になる。全体を$n\chi_0/a^2$で割ると、この2つの組だけが残る。\end{proof}
+$g=1$が$\chi$一定の場合で、数値計算はこの場合だけ行った。規格化した勾配に臨界値がある輸送も、証明の対象に含まれる。分布の形が同じなら$\tE\propto a^2/\chi_0$なので、$\mathcal N$はLawsonパラメータそのものである。$\mathcal N$を保って大きさを変えても、時間の単位が変わるだけである。系の大きさと相関長の比を独立に無限大へ持っていくことはできない。
+
+\section{数値計算法}
+初期値問題にはSciPyのRK45、DOP853、Radau、BDF、LSODAを使った。固定点は、対数間隔の4000点で符号変化を探し、Brent法で求めた。2温度モデルと粒子モデルでは擬弧長法による追跡を行い、折れ点を通過して不安定な解も求めた。固有値は中心差分のJacobianから計算した。カスプは、曲線の微分の重根と、折れ点曲線の最小値という2通りの方法で求め、表示した桁まで一致した。確率計算には乱数の種を固定したEuler--Maruyama法を使い、Fokker--Planck方程式の解と、平均脱出時間の後退方程式\cite{Hanggi1990}で確かめた。径方向モデルはセル中心の有限体積法と陰的時間積分で解いた。
+
+検証結果を図\ref{fig:conv}に示す。4種類の解法は同じ解に収束した。径方向モデルの格子収束の次数は\NgridOrder である。エネルギーと粒子の積分収支は、相対誤差$\NeBal$と$\NpBal$で閉じた。最小の時間刻みでの平均脱出時間は$\NemMC\pm\NemSE$\,s、後退方程式の値は\NemEx\,sである。文献値、保存則、極限の場合、上記の命題を調べる37件の自動テストと、方程式の次元を調べる11件のテストを用意した。
+\fig{fig22_convergence}{数値計算の検証。(a) 4種類の常微分方程式解法の相対誤差。(b) 径方向モデルの格子収束。(c) 時間刻みと平均脱出時間(誤差棒は標準誤差の2倍)。}{fig:conv}
+
+\section{実験データ}
+使用したデータを表\ref{tab:data}に示す。すべて出版済みまたは公開済みで、合成データは含まない。α加熱を含むのはJETとTFTRのD--T放電だけで、いずれも$Q<1$である。慣性閉じ込めの力学は定常的な閉じ込め時間では表せないため、そのデータは定量比較から除いた\cite{Zylstra2022,AbuShawareb2024}。ITERとSPARCの値は設計上の予測なので除いた。
+\begin{table}[htbp]\centering\caption{実験データと、それで検証できること。}\label{tab:data}\small
+\begin{tabular}{@{}p{0.26\linewidth}p{0.33\linewidth}p{0.34\linewidth}@{}}\toprule
+出典 & 使った内容 & 検証する過程 \\\midrule
+HDB5 v2.3 \cite{Verdoolaege2021} & \NhdbN 件、\NhdbDev 装置 & パワー劣化$\alpha$\\
+FAIR-MAST \cite{Jackson2024} & \NmastN 放電の時系列 & 核融合を含まない動的エネルギー収支\\
+Wurzel--Hsuの表\cite{Wurzel2025} & トカマク\NnExp 点、うち$Q$のあるもの7点 & カスプまでの距離、D--T増倍率\\
+TCV L--Hデータベース(Zenodo 14996664) & \NtcvShots 放電、\NtcvN 回の遷移 & L--H遷移のしきい値\\\bottomrule
+\end{tabular}\end{table}
+MASTの放電は、公開一覧から一定間隔で抽出した。結果を見て選んではいない。抽出した158放電のうち、必要な信号がすべてあるのは105放電で、そのうち\NmastN 放電が事前に決めた条件(80\,ms以上連続する電流平坦部、有効な密度、50\,kW以上の加熱)を満たした。除外した放電とその理由は記録してある。HDB5では、データベース自身の選別フラグを使った。
+
+\section{シミュレーション結果}
+\subsection{パワーバランスとLawson最小点}
+モデル1は文献\cite{Wurzel2022}の最小値を再現した。\NTfoldA\,keVで$n\tE=\NntauFold$\,s\,m$^{-3}$(文献では26\,keVで$1.6\times10^{20}$)、\NTtriple\,keVで$nT\tE=\NtripleMin$\,keV\,s\,m$^{-3}$(文献では14\,keVで$2.9\times10^{21}$)である。前者の点で計算した成長率は、命題\ref{prop:fold}のとおり数値精度の範囲でゼロだった(図\ref{fig:bal})。
+\fig{fig02_balance}{(a) α加熱と損失の温度依存性。折れ点(黒丸)で2つの曲線が接する。(b) 3通りの閉じ込めの仮定での、点火に必要な値と最小値の比。}{fig:bal}
+\subsection{時間発展}
+双安定の条件では、最終状態は、初期温度が不安定固定点のどちら側にあるかだけで決まる(図\ref{fig:evo})。$\tE$を固定して密度を変えた結果を図\ref{fig:dens}に示す。点火後に加熱を切ると、燃焼が続くのは$n\tE$が折れ点の値を超える場合だけである。わずかに下回るだけなら、プラズマは消えた固定点の近くに長くとどまる。その時間の指数は\Nbottle(理論値$-1/2$)である(図\ref{fig:off})。したがって、加熱を止めた後に閉じ込め時間の何倍も燃え続けたとしても、点火の証明にはならない。
+\fig{fig03_evolution}{(a) 10通りの初期温度からの時間発展($n=10^{20}$\,m$^{-3}$、$\tE=2$\,s、$\paux=0.05$\,MW/m$^3$)。横線は安定(実線)と不安定(破線)の固定点。(b) 有効ポテンシャルと安定点(塗りつぶし)、不安定点(白抜き)。}{fig:evo}
+\fig{fig04_density}{(a) 温度・密度面での正味加熱の符号。(b) 低温側の解が消える外部加熱。3通りの閉じ込め時間について示し、曲線はカスプから始まる。}{fig:dens}
+\fig{fig08_shutdown}{(a) 8\,sで0.5\,MW/m$^3$の加熱を切った場合。(b) 点火の折れ点のすぐ下での減衰時間。}{fig:off}
+\subsection{不純物、灰、燃料供給}
+ベリリウムが4\,\%あると、点火に必要な$n\tE$は\NBeFour 倍になる(図\ref{fig:imp})。規約Bでは、命題\ref{prop:cusp}のとおり$Q_c$は不純物の量によらない。制動放射を別に扱うとわずかに下がり、ベリリウム10\,\%で\NQcABe となる。
+
+モデル3では、走査した範囲($\tE\le60$\,s)で、$\tau^*_{\rm He}/\tE=\NrhoMax$を超えると定常点火が見つからなかった(図\ref{fig:ash})。基準の燃焼状態は、燃料供給を20\,\%減らすと消えた。
+\fig{fig18_impurity}{(a) 点火に必要な値と不純物・ヘリウムの割合。(b) カスプでの増倍率とベリリウムの割合。}{fig:imp}
+\fig{fig19_ash}{(a) $t=0$で燃料供給を階段状に変えたときの、点火プラズマの応答。(b) 定常点火ができる最小の$\tE$と灰の滞留($\tE$は対数間隔の60点で走査)。}{fig:ash}
+
+\section{分岐解析}\label{sec:bif}
+\subsection{カスプと相図}
+規約Aのカスプは$T_c=\NTcA$\,keV、$n\tE=\NntauCusp$\,s\,m$^{-3}$(点火に必要な値の\NratioA 倍)、$Q_c=\NQcA$である。規約Bの$\alpha=0.69$では$T_c=\NTcB$\,keV、点火に必要な値の\NratioB 倍、$Q_c=\NQcB$となる(図\ref{fig:phase})。パワー劣化があると双安定領域は狭くなり、点火条件のすぐ手前に移る。塗った領域では2つの安定状態が共存する。カスプの左側では、加熱に対する応答は1価である。
+\fig{fig05_phase_diagram}{密度を固定した相図。塗った領域に2つの安定状態がある。$\tau_{\rm ref,ign}$は点火の折れ点(点線)。(a) 規約A。(b) 規約B、$\alpha=0.69$。軸の範囲は異なる。}{fig:phase}
+\fig{fig06_aux}{(a) 外部加熱と定常状態(規約A)。(b) 中立安定線$(1-\alpha)\fa S=1$上の$Q$。各線より上の状態は不安定。カスプより低温側では、中立安定の$Q$が$Q_c$より低くなる。}{fig:aux}
+$Q_c$は安定性の普遍的な限界ではない。閉じ込めが非常に良い低温プラズマは、$Q<Q_c$でも安定性を失いうる(図\ref{fig:aux}b)。$Q_c$は双安定領域の端点での増倍率である。
+
+図\ref{fig:univ}に$Q_c(\alpha)$を示す。制動放射を$\tE$と別に扱うと、$Q_c$は\NQcSepMax($\alpha\approx\NQcSepMaxAlpha$)を超えない。$\tE$に含めると急激に大きくなる。HDB5での不確かさを伝播させた95\,\%区間は、それぞれ\NQcCISeplo--\NQcCISephi と\NQcCIInlo--\NQcCIInhi である。$\alpha$の統計的な不確かさより、放射の扱いの影響が大きい。$\alpha\in[0.5,0.75]$、ヘリウム0--8\,\%、ベリリウム0--3\,\%、$f_{\rm dep}\in[0.85,1]$、燃料比40--60\,\%の範囲でSobol解析を行うと、$\ln Q_c$の全次数指数は$\alpha$が最大(\NSTQcalpha)だった。点火に必要な値に対しては、ヘリウム(\NSTTauHe)と$\alpha$(\NSTTaualpha)が同程度に効く。
+\fig{fig21_universal}{(a) パワー劣化とカスプでの増倍率。(b) カスプと点火の折れ点の温度(色は(a)と同じ)。(c) Sobolの全次数指数(誤差棒は95\,\%信頼区間)。}{fig:univ}
+\subsection{ヒステリシスは静的か動的か}
+有限の速さで掃引すると、単安定な系でも必ずループができる。そこで掃引時間を3桁にわたって変えた(図\ref{fig:hyst})。カスプより下では、ループの面積は掃引速度に比例して消える(指数\NhystExpMono)。カスプより上では、固定点から求めた静的な値\NhystStatic\,keVに近づき、超過分の指数は\NhystExpBi である。これは折れ点を通過するときの理論値2/3と整合する。速度依存性は、2つを見分ける実用的な方法になる。
+\fig{fig07_hysteresis}{加熱の三角波掃引。(a) $\tE=0.85\,\tau_{\rm cusp}$。(b) $\tE=1.15\,\tau_{\rm cusp}$。実線は上昇、破線は下降。(c) 掃引速度とループ面積。点線は静的な面積。}{fig:hyst}
+\subsection{変数を増やしたモデル}
+$\tE=1.25$\,sでの双安定の範囲は、モデル1で\NMoneFoldLo--\NMoneFoldHi\,kW/m$^3$、モデル2では\NMtwoFoldLo--\NMtwoFoldHi\,kW/m$^3$である(図\ref{fig:bif})。温度を分けると、この$\tE$では範囲がほとんど閉じる。α粒子がまず電子を加熱し、核融合はイオンの温度で決まるからである。同じ振る舞いにはより大きな$n\tE$が必要で、これは\cite{Guazzotto2017}と同じ傾向である。解に沿って1つの固有値は遅く、もう1つは速い(図\ref{fig:eig}a)。1変数で力学をよく表せるのはこのためである。相平面を図\ref{fig:pp}に示す。
+
+モデル3には別の不安定性がある。$\tE=3.5$\,s、$\paux=0$では、$\tau^*_{\rm He}/\tE\approx\NhopfRhoInt$で複素固有値の対が虚軸を横切り、周期は約\NhopfPeriod\,sである。燃焼と灰の蓄積の時間差によるHopf分岐である。\NlastRho を少し超えると、定常燃焼そのものがなくなる。Hopf点の先では、3\,\%の温度の摂動が成長し、燃焼が消えた。調べた点では、安定なリミットサイクルは見つからなかった。
+\fig{fig09_bifurcation}{追跡計算による分岐図。(a) モデル1。(b) モデル2。(c) 燃料供給一定のモデル3。点線は不安定。}{fig:bif}
+\fig{fig10_eigen}{線形安定性。(a) 解に沿ったモデル2の固有値。(b) モデル3の点火状態での、ゼロ以外の主要な固有値と灰の滞留。(c) Hopf点の先での、3\,\%の温度摂動への応答。}{fig:eig}
+\fig{fig23_phase_plane}{モデル2、$\tE=1.6$\,s、$\paux=0.12$\,MW/m$^3$。(a) ヌルクライン、軌道(灰色)、安定(塗りつぶし)と不安定(白抜き)の固定点。(b) α粒子のエネルギーのうちイオンに渡る割合。}{fig:pp}
+\subsection{L--H遷移との結合(探索的)}\label{sec:lh}
+Kim--Diamondモデルの駆動をゆっくり変えると、$q=\NqLH$でH-modeに入り、$q=\NqHL$で失う。H-modeの限界の理論値は\NqHLth で、差は掃引の遅れによる。乱流状態は$q=\NqHopf$を超えると振動的に不安定になる。そのため、その状態がなくなる\NqLHth より前に遷移が起こる。
+
+燃焼と結合すると、3つの場合で結果が分かれた(図\ref{fig:lh})。H-modeがなければ、燃焼はカスプのループに従う。L--Hモデルが外部加熱だけに応答する場合は、H-modeで点火するが、$\paux$が\NindepQuench\,MW/m$^3$まで下がると消える。α加熱もH-modeを駆動する場合は、外部加熱なしで燃焼が続く。2つの遷移は独立した機構だが、α粒子を保つ閉じ込め状態を、α加熱自身が支えることができる。係数はどの装置にも合わせていない。
+\fig{fig17_lh}{探索的な結合計算。(a) ゆっくりした掃引でのKim--Diamondモデルの乱流強度。(b) 400\,sの三角波加熱に対する温度。(c) 閉じ込め状態。}{fig:lh}
+
+\section{臨界現象}\label{sec:crit}
+\subsection{緩和の遅れと指数}
+非線形方程式に摂動を加えて測った緩和時間は、$-1/\lambda$と一致した。折れ点では指数\NslowFold、カスプでは\NslowCusp で発散する(図\ref{fig:slow})。カスプでは$\beta=\NbetaE$、$1/\delta=\NdeltaInv$、$\gamma=\NgammaE$を得た(図\ref{fig:exp})。これらは平均場の値だが、カスプを持つ滑らかな関数ならTaylor展開だけで得られる。相転移の証拠ではない。
+\fig{fig11_slowing}{(a) 折れ点とカスプの近くの緩和時間。印は非線形方程式、線は$-1/\lambda$。(b) 増倍率と$\tau_{\rm relax}/\tE$の予測。$Q$が小さいときの値で割った(式(\ref{eq:enh}))。}{fig:slow}
+\fig{fig16_exponents}{0次元カスプでの指数。直線は臨界点に最も近い点への当てはめ。}{fig:exp}
+\subsection{揺らぎ}
+損失率に0.1\,\%の雑音を加え、折れ点より30\,\%上から0.3\,\%上まで$n\tE$を近づけた。$T$の分散は\NvarGain 倍になり、相関時間は\NtacFirst\,sから\NtacLast\,sに伸びた(図\ref{fig:fluc})。計算した分散は線形理論と\NvarErr\,\%以内、相関時間は$1/|\lambda|$と\NtacErr\,\%以内で一致した。いわゆる早期警戒信号\cite{Scheffer2009}はここにも現れるが、示しているのは近くに折れ点があることであり、統計的な相転移ではない。
+\fig{fig12_fluctuations}{折れ点に近づくときの燃焼状態の揺らぎ。(a) 分散(誤差棒は4回の計算の標準誤差)。(b) 規格化した時間差に対する自己相関。点線は指数関数。(c) パワースペクトル。}{fig:fluc}
+\subsection{状態間の脱出}
+2つの折れ点の間では、雑音がプラズマの状態を切り替えうる。熱暴走までの平均時間は後退方程式と一致した。$\sigma=0.6$では、Stratonovich型で$\NescMC\pm\NescSE$\,s(方程式の値\NescFP\,s)、It\^o型で$\NescItoMC\pm\NescItoSE$\,s(同\NescItoFP\,s)である。解釈によって2倍近い差が出るので、どちらを使ったか明記する必要がある(図\ref{fig:esc})。このような強い揺らぎは、切り替えを観測できるように選んだものである。$\sigma=0.1$では、双安定域の中央から消えるまでの平均時間は\NescTen\,s程度になる。したがって、中程度の揺らぎでは、折れ点のごく近くを除いて遷移はぼやけない。燃焼状態の割合は計算で\NoccMC、Fokker--Planck方程式で\NoccFP と差がある。長い計算でも切り替えの回数が少ないためである。
+\fig{fig13_escape}{双安定域での確率的な切り替え。(a) 暴走までの平均時間と$1/\sigma^2$。印は20回以上起きた計算(標準誤差の2倍)、線は後退方程式。(b) 定常分布。(c) 外部加熱と燃焼状態の確率。}{fig:esc}
+\subsection{空間、サイズ、熱力学極限}
+径方向モデルでの点火と、局所損失を持つ大きな平板でのフロントを図\ref{fig:space}に示す。フロントの速度は$\paux=\NfrontZero$\,kW/m$^3$で符号を変える。等面積則からの値は\NfrontEq\,kW/m$^3$である。速度は$\chi^{\NfrontChi}$に比例した。円柱状の高温領域は、半径\NRcrit\,m以上でだけ広がり、これは$\chi/v=\NRest$\,mに近い。系がフロントの幅より十分大きい\textbf{ならば}、方程式はSchl\"ogl型であり、核生成と共存が起こる。
+\fig{fig14_spatial}{径方向モデルと平板モデル。(a) 円柱プラズマの点火($a=2$\,m、$\chi=0.6$\,m$^2$/s)。(b) 平板でのフロント速度($\tau_{\rm loc}=1.4$\,s、$\chi=0.2$\,m$^2$/s)。(c) 進むフロント。橙は不安定な温度の位置。}{fig:space}
+閉じ込めプラズマはこの条件に当てはまらない。拡散モデルの点火の折れ点では、体積平均で定義した臨界$n\tE$は、半径0.7から16\,mまでのすべてで$\NntauRad$\,s\,m$^{-3}$となる。2番目のモードの減衰率も、大きさによらず$|\lambda_1|\tE=\NgapT$である(図\ref{fig:fss}a)。$a=1$、4、16\,mの燃焼解は重なる(図\ref{fig:fss}b)。これは命題\ref{prop:sim}を数値で確かめたものである。臨界になるモードは1つだけで、装置を大きくしても転移は鋭くならない。同じ命題により、$\chi$が温度や勾配に依存する場合も、値は\NgapT から変わるが、大きさによらないことは同じである。ただし、この場合の数値計算は行っていない。
+
+局所損失を加えると、固有値の間隔は$a=\NaLfirst$\,mの\NgapLfirst から$a=\NaLlast$\,mの\NgapLlast へと縮み、多くのモードが遅くなる。熱力学極限が存在するのは、この場合だけである。これを調べるため、カスプの標準形に局所的な雑音を加えた格子模型を計算した。1次元では、$L=32$--256のBinder比に誤差を超える交点はなく、大きい系ほど秩序が弱い。2次元では曲線が交わり、最大の組では$r=\NcrossR$、$U_4=\NcrossU$となった。2次元Ising模型で知られる値は約0.61である。使った大きさ($L\le32$)ではスケーリングへの補正が残るため、$\nu$と$z$は示さない。磁力線に沿った速い輸送が磁気面上の温度を均一にするので、径方向の問題の実効次元は1である。1次元では、有限の雑音で転移は期待されない。
+\fig{fig15_fss}{サイズ依存性。(a) 点火の折れ点での2番目のモードの減衰率($1/\tE$単位)。(b) 3通りの半径での燃焼解(曲線は重なる)。(c, d) 1次元と2次元の標準形のBinder比(16個の乱数列、ジャックナイフ誤差)。$L$は系の物理的な大きさで、格子間隔は固定した。}{fig:fss}
+
+\section{実験による検証}
+\subsection{パワー劣化}
+HDB5への通常の最小二乗法で$\alpha=\NalphaH$を得た。装置単位の再抽出による95\,\%区間は\NalphaLo--\NalphaHi で、IPB98(y,2)の0.69と整合する。装置を等しい重みで扱うと\NalphaW となる。1つの装置の中だけで見ると、\NwithinLo から\NwithinHi までばらつく。装置間では加熱パワーが電流や大きさと相関しており、これもばらつきを広げる。回帰は$\ln\tE$の分散の$R^2=\NhdbR$を説明するが、これは学習データへの当てはまりである。1装置を除いて予測すると、その装置の閉じ込めは最大で約2倍ずれる(図\ref{fig:resid}b)。指数1つの比例則は粗い記述であり、$Q_c$の区間もその影響を受ける。
+\subsection{MASTでの動的エネルギー収支}
+測定した初期エネルギーから$\dot W=P(t)-W/\tE$を積分した。閉じ込め時間は$\tE\propto I_p^{a_I}n^{a_n}P^{-\alpha}$とし、当てはめに使っていない放電だけで評価した(放電単位の5分割)。要素を除いた比較を表\ref{tab:mast}に示す。全要素を含むモデルは$R^2=\NmastRFull$である。パワー劣化を除くと\NmastRNoP、$\tE$を一定にすると\NmastRConst まで下がる。当てはめた$\alpha=\NmastAlpha$(95\,\%区間\NmastAlo--\NmastAhi)はデータベースの値より大きい。ただし、中性粒子ビームの突き抜けや高速イオンの損失を加熱パワーから引いておらず、EFITのエネルギーは高速イオンを含む。このため、この値を輸送の指数と解釈してはならない。残差の中央95\,\%は$\NmastPlo$から$+\NmastPhi$\,\%の範囲にある。同じ放電の中では前後の残差が相関している。独立な検証の数は、時刻の点数よりも放電の数に近い。
+
+式(\ref{eq:lamloss})に対応する、損失パワーを使うモデルも当てはめた。$R^2=\NmastRLoss$、二乗平均平方根誤差は\NmastELoss\,kJ(加熱パワーでは\NmastEFull\,kJ)、$\alpha=\NmastAlphaLoss$となった。データは損失パワーのほうにやや合うが、差は小さく、決着したとは言えない。
+\begin{table}[htbp]\centering\caption{MASTの蓄積エネルギー予測の誤差(\NmastN 放電、当てはめに使わない放電で評価)。}\label{tab:mast}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule モデル & RMSE [kJ] & MAE [kJ] & NRMSE & $R^2$\\\midrule
+$\tE(I_p,n,P)$ & \NmastEFull & \NmastAFull & \NmastNFull & \NmastRFull\\
+同上、$P$の代わりに$P_L$ & \NmastELoss & \NmastALoss & \NmastNLoss & \NmastRLoss\\
+$\tE(I_p,n)$、$\alpha=0$ & \NmastENoP & \NmastANoP & \NmastNNoP & \NmastRNoP\\
+$\tE(P)$のみ & \NmastEPOnly & \NmastAPOnly & \NmastNPOnly & \NmastRPOnly\\
+$\tE$一定 & \NmastEConst & \NmastAConst & \NmastNConst & \NmastRConst\\
+初期値のまま$W=W(0)$ & \NmastEPers & \NmastAPers & \NmastNPers & \NmastRPers\\
+他の放電の平均 & \NmastEMean & \NmastAMean & \NmastNMean & \NmastRMean\\\bottomrule\end{tabular}\end{table}
+\fig{fig20_experiment}{データとの比較。(a) 公表されたトカマクの結果、モデルの$Q=1$、10、点火の等高線、カスプでの$n\tE$(規約A)。(b) 測定された増倍率と、燃料比50:50の熱核融合モデル。誤差棒は9通りの分布形状での範囲。(c) HDB5の回帰。(d) MASTの蓄積エネルギーの予測(当てはめに使わない放電)。}{fig:exptl}
+\fig{fig20b_residuals}{残差。(a) MAST。(b) HDB5で、各装置を当てはめから除いたときの平均対数誤差(括弧内はデータ数)。橙は全体のばらつきより大きいもの。}{fig:resid}
+\subsection{D--T増倍率}
+表にある$T$、$n$、$\tE^*$から、調整パラメータなしで熱核融合の$Q$を予測した。JET 42976では予測\NQjetP に対し測定\NQjetM、JET 104600では予測\NQjetThreeP に対し測定\NQjetThreeM である。残る5放電では予測が大きすぎ、TFTR 68522では100倍を超える差がある。元の表には燃料比が書かれておらず、50:50と仮定した。この極端な差は、三重水素をほとんど使わない放電なら説明できる。しかし混合比を確認していないため、これらの点はモデルを支持も否定もしない。モデルに含めていないビームと標的の反応は、測定される増倍率を上げる側に働く。したがって、予測が大きすぎる理由にはならない。また、入力パワーの多くが$W$の増加に使われる過渡的な放電では、$\tE^*$の定義によって予測が大きめに出る。この比較で支持されるのは、α項の大きさの桁だけである。
+\subsection{双安定領域までの距離}
+データ中で最大の$n\tE$はカスプの値の\NmaxNtau 倍だが、燃焼には温度が低すぎるプラズマである。4.3\,keV以上に限ると最大\NmaxNtauHot 倍となる。モデルが双安定を予測する領域に入ったトカマク実験は、表の中に1つもない。したがって、点火のヒステリシスは、現在の実験では確認も否定もできない。
+\subsection{L--H遷移のしきい値}
+TCVのデータでは、遷移時の損失パワーはMartinの比例則\cite{Martin2008}の\NtcvRatio 倍(中央値)で、$\ln P$の標準的なばらつきは\NtcvRms だった(図\ref{fig:tcv})。公開部分には逆向きの遷移のパワーがなく、L--Hヒステリシスの幅は検証できなかった。
+\fig{fig20c_tcv}{TCVのL--H遷移。(a) 損失パワーとMartinの比例則。(b) 両者の比と密度(Spearman相関\NtcvRho)。}{fig:tcv}
+
+\section{不確かさの定量化}
+主な不確かさを表\ref{tab:unc}にまとめる。数値誤差は、モデルの形による誤差に比べて無視できる。$Q_c$の区間は$\alpha$の不確かさを含むが、モデル自体の不確かさは含まない。
+\begin{table}[htbp]\centering\caption{主な不確かさ。}\label{tab:unc}\small
+\begin{tabular}{@{}p{0.3\linewidth}p{0.62\linewidth}@{}}\toprule 要因 & 影響 \\\midrule
+放射を$\tE$に含めるか & $Q_c$の中央値が\NQcCISepmed か\NQcCIInmed\\
+装置間の$\alpha$の違い & \NQcCISeplo--\NQcCISephi、または\NQcCIInlo--\NQcCIInhi(95\,\%)\\
+$\tE$を加熱と損失のどちらのパワーで決めるか & 緩和時間の絶対値が$1-\alpha$倍変わる。定常状態と式(\ref{eq:enh})は変わらない\\
+1温度か2温度か & $\tE=1.25$\,sの双安定域が\NMoneFoldLo--\NMoneFoldHi から\NMtwoFoldLo--\NMtwoFoldHi\,kW/m$^3$に縮む\\
+反応率係数 & 1\,\%未満\\
+時間刻み、格子、解法 & 脱出時間で5\,\%未満(統計誤差)、それ以外は1\,\%よりはるかに小さい\\
+燃焼プラズマの雑音の強さ & 不明。脱出時間が何桁も変わる\\\bottomrule\end{tabular}\end{table}
+
+\section{考察}
+\subsection{相転移の理論は必要か}
+出発点の仮説に対する最も強い反論は、「ここで見えるものはすべて非線形のエネルギー収支で説明できる」というものである。検討の結果、本研究はこの反論に同意する。モデル1と2の定常状態と臨界点近傍の結果は、すべて$\sv$の形と1つの指数から導かれる。臨界的に見えるのは、1つの固有値がゼロに近づくことである。これを相転移と呼んでも、予測は増えない。統計的な記述が必要になるのは、局所損失を持ち、相関長の何倍もの幅を持つプラズマか、乱流自体が相転移する場合である。後者は本研究では扱っていない。
+\subsection{分類}
+\begin{itemize}
+\item 0次元のエネルギー収支、カスプより大きい$n\tE$: \textbf{決定論的分岐}(分類B)。
+\item カスプより小さい$n\tE$(モデル上の位置では、既存の実験すべて): \textbf{クロスオーバー}(分類A)。
+\item 雑音のある双安定域: \textbf{確率的な切り替え}(分類D)。中程度の雑音では極めてまれ。
+\item 拡散による径方向モデル: どの大きさでも\textbf{1モードの分岐}であり、\textbf{統計的な相転移はない}。
+\item 局所損失を持つ仮想的な大きな2次元系: 統計的な相転移と矛盾しない。ただし\textbf{トカマクではない}。
+\item 現実の点火: 現在の磁場閉じ込めのデータでは\textbf{判定できない}。
+\end{itemize}
+\subsection{検証できる予測}\label{sec:pred}
+以下は、密度一定、閉じ込めモードの変化なし、規約B、$\alpha=0.69$を前提とする。
+\begin{enumerate}
+\item \textbf{点火前の緩和の遅れ}\quad 式(\ref{eq:enh})により、$\tau_{\rm relax}/\tE$は$Q$とともに増える。$Q$が小さいときの値に対する比は、10\,keVでは$Q=2$で\NenhTwob、$Q=5$で\NenhFiveb、$Q=10$で\NenhTenb、7\,keVの$Q=10$では\NenhTena である。絶対値は$\tE$の決め方で変わり、10\,keVの$Q=10$では、加熱パワーなら\NenhTenb、損失パワーなら\NlossTen となる。そのため、$Q$が小さいときの基準値を同じ装置で測っておく必要がある。$Q\approx10$を目指すSPARC\cite{Creely2020}のような装置で、加熱を変調すれば測定できる。JETの$Q=0.65$では効果は約10\,\%しかなく、分布や密度の変化に隠れる可能性が高い。
+\item \textbf{$Q_c$より下では静的なヒステリシスがない}\quad 面積が掃引速度に比例して消えるループは動的なものである。2/3乗の補正を伴って一定値に近づくなら双安定を示す。L--H遷移の逆過程も静的なループを作るので、別に除外する必要がある。
+\item \textbf{サイズ}\quad $n\tE$、分布の形、$\alpha$が同じなら、規格化した転移の幅は大型装置でも狭くならないはずである。系統的に鋭くなれば、本論文の結論と矛盾する。
+\end{enumerate}
+同じ装置、同じ温度で測った$\tau_{\rm relax}/\tE$が$Q$とともに増えなければ、第1の予測と、ここで用いた単純なα加熱フィードバックの形は否定される。
+
+\section{限界}
+\begin{itemize}
+\item 密度は固定で、$\alpha$は一定である。オーム加熱は含まない。$\tE$の温度依存性は、パワーを通じたもの以外は含まない。
+\item 電磁流体的な活動、鋸歯状振動、高速イオン不安定性、密度限界、β限界を含まない。予測された高温状態の一部(60\,keV以上など)は実際の装置の運転限界を超えるので、数学的な解としてだけ意味を持つ。
+\item シンクロトロン放射と線放射を含まない。タングステンなどの重い不純物は扱っていない。
+\item 径方向モデルの密度は一様、$\chi$は一定である。臨界勾配による分布の硬直性は含まない。
+\item Hopf分岐を追ったのは1つの運転条件だけである。安定な振動がないことは時間発展の計算から判断したもので、Lyapunov係数は計算していない。
+\item 雑音モデルは実験で較正されていない。
+\item D--T放電の燃料比を確認していない。
+\item 文献調査は不完全である。重要な古い論文の全文を読めていない。
+\end{itemize}
+
+\section{今後の課題}
+有用な次の段階は、未確認の先行研究の本文確認、温度に依存する硬い輸送でのサイズの議論の数値的な確認、既存の装置で加熱を階段状に変え、$\tE$を決めるのが加熱パワーか損失パワーかを判定する実験、加熱を階段状に変えたD--T放電の時系列からの緩和時間の測定、状態のラベルが付いたL--H遷移の時系列を使った臨界減速の検証、シンクロトロン放射とタングステン放射の追加である。雑音の強さを物理的に決めるには、全体の閉じ込めの揺らぎの測定が必要である。
+
+\section{結論}
+調べたモデルの範囲では、点火はカスプによって組織された決定論的なサドルノード分岐である。閉じ込めのパワー依存性を考慮すると、Lawsonの最小点と安定性を失う点は一致する。外部加熱に対するヒステリシスが生じるには、カスプより先の条件が必要である。カスプでの増倍率は閉じ込めの指数に依存し、妥当な仮定の範囲で約5から60になる。折れ点の近くでは、緩和の遅れと揺らぎの増大が現れる。しかしそれは統計的な相転移を意味しない。拡散による閉じ込めでは、プラズマの大きさと相関長が分離しないからである。真の非平衡相転移という仮説は支持されず、点火そのものは現在の実験では検証できない。一方、$Q$が小さい状態から$Q\approx2$--10までの緩和時間の伸びは、点火の前に検証できる。
+
+\section*{データの利用可能性}
+HDB5 v2.3(DOI 10.11578/1814950、CC~BY~4.0)は公開された複製から取得した。独立した2つの複製のハッシュ値は一致した。MASTのlevel-2データは公開のFAIR-MASTから、TCVのデータはZenodo(10.5281/zenodo.14996664、CC~BY~4.0)から取得した。文献\cite{Wurzel2022,Wurzel2025}の表はarXivの原稿ファイルから読み取った。JETの時系列とTCVの302放電のデータは入手できなかった。
+\section*{コードの利用可能性}
+コード、設定、乱数の種、結果のファイルは、付属のリポジトリにある。すべての図と本文中の計算値は、次の2つのコマンドで再生成できる。\\ \texttt{python -m experiments.run\_all --profile full}\\ \texttt{python -m paper.build}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\appendix
+\section{定数と近似式}
+Bosch--Haleの反応率係数は$\sv=C_1\theta\sqrt{\xi/(m_rc^2T^3)}\,e^{-3\xi}$(cm$^3$/s、$T$はkeV)、$\xi=(B_G^2/4\theta)^{1/3}$、
+\[\theta=T\Big/\Bigl[1-\frac{T(C_2+T(C_4+TC_6))}{1+T(C_3+T(C_5+TC_7))}\Bigr]\]
+である。定数は$B_G=34.3827$、$m_rc^2=1124656$\,keV、$C_1=1.17302\times10^{-9}$、$C_2=1.51361\times10^{-2}$、$C_3=7.51886\times10^{-2}$、$C_4=4.60643\times10^{-3}$、$C_5=1.35\times10^{-2}$、$C_6=-1.0675\times10^{-4}$、$C_7=1.366\times10^{-5}$である。
+
+イオン加熱の割合は$f_i=x^{-1}\int_0^x\dd y/(1+y^{3/2})$、$x=E_\alpha/E_c$、$E_c=14.8\,A_\alpha\bar Z^{2/3}T_e$、$\bar Z=\sum_jn_jZ_j^2/(n_eA_j)$である。温度緩和率とクーロン対数はNRL公式集の形を使った。
+\section{カスプの臨界指数}
+$\dot x=h+rx-x^3$を考える。$h=0$での安定解は$\pm\sqrt r$なので$\beta=1/2$となる。$r=0$では$x=h^{1/3}$なので$\delta=3$となる。$r<0$では$\partial x/\partial h=1/|r|$なので$\gamma=1$であり、緩和時間は$1/|r|$である。折れ点では$\dot x=\mu-x^2$から$\lambda=-2\sqrt\mu$となる。
+\section{線形化した輸送演算子のスペクトル}
+式(\ref{eq:rad})を定常分布の周りで線形化すると$\mathcal L\,u=\chi\nabla^2u+g'(T)u$となり、重み$r$について自己共役である。$g'=0$なら固有値は$-\chi j_{0,k}^2/a^2$($j_{0,1}=2.405$、$j_{0,2}=5.520$)で、コードは最初の値を$10^{-4}$の精度で再現する。折れ点では$\lambda_0=0$となるが、$\lambda_1$は$-(j_{0,2}^2-j_{0,1}^2)\chi/a^2$程度のままである。中心多様体は、どの$a$でも1次元である。
+\section{検証できなかった項目}
+\begin{itemize}
+\item 空間的な転移の指数$\nu$と$z$。格子が小さく、対応する物理系にはそのような転移がない。
+\item D--T実験の緩和時間、遷移点、ヒステリシスの幅。公開された時系列が見つからなかった。
+\item EAST、DIII-D、KSTAR、JT-60U/SA、W7-Xの時系列。入手していない。これらの装置は、公表された表の値かHDB5を通じてだけ含まれる。
+\item GPUによる計算。GPU(RTX~3070)は検出したが、CPUで十分だった。
+\end{itemize}
+\end{document}
